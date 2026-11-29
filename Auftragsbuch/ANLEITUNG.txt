@@ -1,4 +1,4 @@
-Tf-Auftragsbuch als zweite PWA
+Tf-Aufträge als zweite PWA
 Variante A (empfohlen): im bestehenden Repo einen Ordner "auftragsbuch" anlegen
  (Add file -> Upload files, Dateien per Drag&Drop mit Ordnername) und den Inhalt dieses ZIPs
  dort hineinlegen. Adresse dann: https://<name>.github.io/<repo>/auftragsbuch/

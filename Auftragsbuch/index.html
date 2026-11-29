@@ -144,7 +144,7 @@ html:not(.dark) .chips .chip.on::before{content:"✓ "}
 <main>
   <section id="tab-erfassen"><div id="form"></div></section>
   <section id="tab-liste" class="hidden"><h2 class="sh">Erfasste Aufträge</h2>
-    <input id="q" data-t="n" inputmode="numeric" pattern="[0-9]*" placeholder="Suche nach Tz- oder Fahrzeugnummer" autocomplete="off" style="margin-bottom:12px">
+    <input id="q" data-t="n" inputmode="numeric" pattern="[0-9]*" placeholder="Suche nach Tz- oder Fahrzeugnummer" enterkeyhint="search" autocomplete="off" style="margin-bottom:12px">
     <div id="list"></div></section>
   <section id="tab-backup" class="hidden">
     <div class="card">
@@ -167,7 +167,7 @@ html:not(.dark) .chips .chip.on::before{content:"✓ "}
         <label for="imp-ta" class="cap">JSON-Backup direkt einfügen / prüfen</label>
         <div class="rad"><label><input type="radio" name="import-mode" value="merge" checked><span>Zusammenführen (Merge)</span></label>
           <label><input type="radio" name="import-mode" value="replace"><span>Bestehendes ersetzen</span></label></div>
-        <textarea id="imp-ta" rows="4" placeholder='{"app":"Tf-Aufträge","version":1,"data":{"orders":[...]}}'></textarea>
+        <textarea id="imp-ta" rows="4" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder='{"app":"Tf-Aufträge","version":1,"data":{"orders":[...]}}'></textarea>
         <button type="button" id="bk-imp" class="btn s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></svg>Eingefügtes JSON importieren</button>
       </div>
     </div>
@@ -421,16 +421,16 @@ function pickAc(i){const v=acList[i];if(!v)return;d.veh=v.veh;d.br=v.br;sy={vm:1
   $('#in-veh').value=v.veh;$('#in-tz').value=v.tz?'Tz '+v.tz:'';$('#in-br').value=v.br;bd('b-veh',0);bd('b-tz',0);$('#ac').classList.add('hidden');applyTz(v.tz);clrBtn()}
 function vehBlock(){return `<div class="vg">
 <div class="vc1"><div class="lh"><label for="in-veh">Fahrzeugnummer</label><span class="auto ${sy.va?'':'hidden'}" id="b-veh">Auto-ergänzt</span></div>
-<div class="rel"><input id="in-veh" type="text" inputmode="numeric" autocomplete="off" placeholder="z. B. 407 007" value="${esc(d.veh)}" style="padding-right:40px"><button type="button" class="x ${d.veh||d.tz?'':'hidden'}" id="clr" data-act="clr" aria-label="Eingabe leeren">${IC.x}</button></div>
+<div class="rel"><input id="in-veh" type="text" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off" placeholder="z. B. 407 007" value="${esc(d.veh)}" style="padding-right:40px"><button type="button" class="x ${d.veh||d.tz?'':'hidden'}" id="clr" data-act="clr" aria-label="Eingabe leeren">${IC.x}</button></div>
 <div id="ac" class="ac hidden"></div></div>
 <div><div class="lh"><label for="in-tz">Tz-Nummer</label><span class="auto ${sy.ta?'':'hidden'}" id="b-tz">Auto-ergänzt</span></div>
-<input id="in-tz" type="text" inputmode="numeric" autocomplete="off" placeholder="z. B. Tz 707" value="${esc(d.tz?'Tz '+d.tz:'')}"></div>
+<input id="in-tz" type="text" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off" placeholder="z. B. Tz 707" value="${esc(d.tz?'Tz '+d.tz:'')}"></div>
 <div><div class="lh"><label for="in-br">Baureihe (Auto)</label></div>
-<input id="in-br" type="text" autocomplete="off" placeholder="z. B. BR 407 (Velaro D)" value="${esc(d.br)}" style="font-size:15px;font-weight:600"></div></div>
+<input id="in-br" type="text" inputmode="text" autocorrect="off" spellcheck="false" enterkeyhint="next" autocomplete="off" placeholder="z. B. BR 407 (Velaro D)" value="${esc(d.br)}" style="font-size:15px;font-weight:600"></div></div>
 <p class="hp">${IC.swap}<span>Mindestens <b>Fahrzeugnummer oder Tz-Nummer</b> angeben – beide Felder ergänzen sich automatisch gegenseitig (<span class="mono">407 007 ↔ Tz 707</span>).</span></p>`}
 
 /* ---- Formular ---- */
-const inp=(lab,k,t,ph,len)=>`<label class="f"><span>${lab}</span><input data-k="${k}" data-t="${t}" value="${esc(get(d,k))}" placeholder="${ph||''}" autocomplete="off" ${len?`maxlength="${len}"`:''} ${t=='n'?'inputmode="numeric" pattern="[0-9]*"':'inputmode="text" autocapitalize="characters" spellcheck="false"'}></label>`;
+const inp=(lab,k,t,ph,len)=>`<label class="f"><span>${lab}</span><input data-k="${k}" data-t="${t}" value="${esc(get(d,k))}" placeholder="${ph||''}" autocomplete="off" autocorrect="off" enterkeyhint="next" ${len?`maxlength="${len}"`:''} ${t=='n'?'inputmode="numeric" pattern="[0-9]*"':'inputmode="text" autocapitalize="characters" spellcheck="false"'}></label>`;
 const typ=b=>`<div class="seg">${['FGM','FF'].map(v=>`<button class="chip ${d[b].typ==v?'on':''}" data-typ="${b}" data-v="${v}">${d[b].typ==v?'☑':'☐'} ${v}</button>`).join('')}</div>`;
 const head=(b,x='')=>`<h3 style="color:var(--c)">${NAME[b]}${x}</h3>`;
 const wrap=(b,h)=>d.on[b]?`<div class="card blk" style="--c:${COL[b]}">${h}</div>`:'';
@@ -445,7 +445,7 @@ function render(){
   +wrap('ab',head('ab')+inp('Aus Zugnummer','ab.zug','n','',6)+inp('Tz-Nummer','ab.tz','n','',12)+inp('nach Gleis','ab.gn','n','',3)+zeit('Weckzeit','ab.weck'))
   +wrap('um',head('um')+inp('Für Zugnummer','um.zug','n','',6)+inp('Tz-Nummer','um.tz','n','',12)+`<div class="g2">${inp('von Gleis','um.gv','n','',3)}${inp('nach Gleis','um.gn','n','',3)}</div>`+zeit('Weckzeit','um.weck')+typ('um'))
   +wrap('zu',head('zu')+fahrtHtml('zu','Zugnummer Zufahrt')
-    +(z.rueck?`<div class="rueck"><h3 style="margin:0 0 8px;color:var(--c)">⇄ Rückfahrt</h3>${fahrtHtml('zu.rueck','Zugnummer Rückfahrt')}<div class="row"><button class="mini" data-act="swap">Strecke neu umkehren</button><button class="mini" data-act="unrueck">Entfernen</button></div></div>`
+    +(z.rueck?`<div class="rueck"><h3 style="margin:0 0 8px;color:var(--c)">⇄ Rückfahrt</h3>${fahrtHtml('zu.rueck','Zugnummer Rückfahrt')}<div class="row"><button class="mini" data-act="unrueck">Rückfahrt entfernen</button></div></div>`
       :`<button class="btn a" data-act="rueck">⇄ Rückfahrt hinzufügen</button>`))
   +`<div class="card"><label class="f" style="margin:0"><span>Notiz (optional)</span><textarea data-k="note" data-t="x" placeholder="z. B. Besonderheit, Weisung …">${esc(d.note)}</textarea></label></div>
   <button class="btn" data-act="save">${IC.chk}${editing?'Änderung speichern':'Auftrag speichern'}</button>
@@ -484,7 +484,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('.vc1')){const a=$('#
   else if(D.on){d.on[D.on]=d.on[D.on]?0:1;render()}
   else if(D.typ){d[D.typ].typ=d[D.typ].typ==D.v?'':D.v;render()}
   else if(D.act=='rueck'){const z=d.zu;z.rueck={zug:'',von:z.nach,nach:z.von};render();document.querySelector('[data-k="zu.rueck.zug"]').focus()}
-  else if(D.act=='swap'){const z=d.zu,r=z.rueck;r.von=z.nach;r.nach=z.von;render()}
   else if(D.act=='unrueck'){d.zu.rueck=null;render()}
   else if(D.act=='save'||D.act=='next'){const tz=d.tz,veh=d.veh,br=d.br;
     if(editing){db=db.map(x=>x.id==editing?d:x)}else db.unshift(d);
@@ -526,6 +525,10 @@ $('#bk-demo').onclick=()=>{db=demo();save();list();toast('Beispieldaten geladen.
 $('#bk-clear').onclick=()=>$('#bk-cf').classList.remove('hidden');
 $('#bk-no').onclick=()=>$('#bk-cf').classList.add('hidden');
 $('#bk-yes').onclick=()=>{db=[];save();list();$('#bk-cf').classList.add('hidden');toast('Alle Daten wurden gelöscht.','warning')};
+/* Enter / „Weiter“ auf der Tastatur springt zum nächsten Feld */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const el=e.target;if(el.tagName!=='INPUT'||!el.closest('#form'))return;
+  e.preventDefault();const all=[...document.querySelectorAll('#form input,#form textarea')].filter(x=>x.offsetParent&&x.type!=='hidden');
+  const nx=all[all.indexOf(el)+1];if(nx){nx.focus();try{nx.select()}catch(_){}}else el.blur()});
 const tab=n=>{['erfassen','liste','backup'].forEach(t=>{$('#tab-'+t).classList.toggle('hidden',t!=n);document.querySelector(`[data-tab="${t}"]`).classList.toggle('on',t==n)});scrollTo(0,0)};
 let tt;const toast=(m,k)=>{const t=$('#toast');t.textContent=m;t.style.background=k=='error'?'#dc2626':k=='warning'?'#d97706':'';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
 const THEME='tf_fahrzeugbuch_theme_v1',root=document.documentElement;
