@@ -159,7 +159,7 @@
               </span>
             </div>
             <div class="relative">
-              <input type="text" id="input-vehicle-num" autocomplete="off"
+              <input type="text" id="input-vehicle-num" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off"
                 placeholder="z. B. 407 007"
                 class="w-full font-mono text-base sm:text-lg font-bold pl-3.5 pr-9 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red focus:ring-2 focus:ring-rail-red/20 outline-none transition" />
               <button type="button" id="clear-vehicle-input" aria-label="Eingabe leeren"
@@ -180,7 +180,7 @@
                 Auto-ergänzt
               </span>
             </div>
-            <input type="text" id="input-tz-num" autocomplete="off"
+            <input type="text" id="input-tz-num" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off"
               placeholder="z. B. Tz 707"
               class="w-full font-mono text-base font-bold px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red focus:ring-2 focus:ring-rail-red/20 outline-none transition" />
           </div>
@@ -189,7 +189,7 @@
             <label for="input-series" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Baureihe (Auto)
             </label>
-            <input type="text" id="input-series" autocomplete="off"
+            <input type="text" id="input-series" inputmode="text" autocorrect="off" spellcheck="false" enterkeyhint="next" autocomplete="off"
               placeholder="z. B. BR 407 (Velaro D)"
               class="w-full font-mono text-sm sm:text-base font-semibold px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none transition" />
           </div>
@@ -322,7 +322,7 @@
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="vehicle-search"
+            <input type="text" id="vehicle-search" enterkeyhint="search" autocomplete="off"
               placeholder="Suche nach Fzg-Nr., Tz (z. B. 707 / Tz 707), BR oder Text..."
               class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
           </div>
@@ -352,7 +352,7 @@
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="history-search"
+            <input type="text" id="history-search" enterkeyhint="search" autocomplete="off"
               placeholder="Fzg-Nr., Tz-Nr., Baureihe, Zug/Strecke oder Störungen durchsuchen..."
               class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
           </div>
@@ -540,7 +540,7 @@
               <label for="modal-vehicle-num" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Fahrzeugnummer</label>
               <span id="modal-badge-auto-vehicle" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Auto</span>
             </div>
-            <input type="text" id="modal-vehicle-num" placeholder="z. B. 407 007"
+            <input type="text" id="modal-vehicle-num" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off" placeholder="z. B. 407 007"
               class="w-full font-mono font-bold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
           </div>
           <div class="sm:col-span-3">
@@ -548,12 +548,12 @@
               <label for="modal-tz-num" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Tz-Nummer</label>
               <span id="modal-badge-auto-tz" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Auto</span>
             </div>
-            <input type="text" id="modal-tz-num" placeholder="Tz 707"
+            <input type="text" id="modal-tz-num" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off" placeholder="Tz 707"
               class="w-full font-mono font-bold px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
           </div>
           <div class="sm:col-span-4">
             <label for="modal-series" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Baureihe</label>
-            <input type="text" id="modal-series" placeholder="z. B. BR 407 (Velaro D)"
+            <input type="text" id="modal-series" inputmode="text" autocorrect="off" spellcheck="false" enterkeyhint="next" autocomplete="off" placeholder="z. B. BR 407 (Velaro D)"
               class="w-full font-mono font-semibold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
           </div>
         </div>
@@ -1454,6 +1454,20 @@
     });
 
     // ==================== EINSATZ SPEICHERN ====================
+
+    /* Tastatur-„Weiter“ springt zum nächsten Feld, statt das Formular abzuschicken */
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const el = e.target;
+      if (el.tagName !== 'INPUT' || ['checkbox','radio','file','button','submit'].includes(el.type)) return;
+      const f = el.closest('#shift-form, #quirk-modal-form');
+      if (!f) return;
+      e.preventDefault();
+      const all = [...f.querySelectorAll('input:not([type=hidden]):not([type=checkbox]), textarea, select')].filter(x => x.offsetParent !== null && !x.disabled);
+      const nx = all[all.indexOf(el) + 1];
+      if (nx) { nx.focus(); if (nx.tagName === 'INPUT') { try { nx.select(); } catch (_) {} } } else { el.blur(); }
+    });
+
     document.getElementById('shift-form').addEventListener('submit', (e) => {
       e.preventDefault();
       let vehicleNumber = normalizeVehicleNumber(vehicleInput.value);
