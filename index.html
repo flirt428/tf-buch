@@ -1,614 +1,214 @@
 <!DOCTYPE html>
 <html lang="de" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tf-Fahrzeugbuch – Diensthistorie, Tz-Nummer &amp; Fahrzeugstörungen</title>
-  <!-- PWA & Mobile Vollbild-Meta-Tags (Android/Chrome & iOS) -->
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Tf-Buch" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <!-- Tailwind CSS für mobile-first Layout & Nachtschicht-Design -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fira Sans (freie Ersatzschrift für DB Sans / DB Neo Sans): klare Ziffern, Null ohne Punkt -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['DB Neo Sans', 'DB Sans', 'Fira Sans', 'system-ui', 'sans-serif'],
-            mono: ['DB Neo Sans', 'DB Sans', 'Fira Sans', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            rail: {
-              red: '#EC0016',
-              redDark: '#C20012',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    html {
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      overscroll-behavior-y: contain;
-    }
-    /* DB-Verkehrsrot – Buttons genau wie im Auftragsbuch (Hell- und Dunkelmodus) */
-    .btn-db { background: #EC0016 !important; color: #fff !important; border: 0 !important; border-radius: 12px !important; font-weight: 700 !important; box-shadow: 0 10px 15px -3px rgba(220,38,38,.25) !important; transition: transform .1s, background .15s !important; }
-    .btn-db:hover { background: #C20012 !important; }
-    .btn-db:active { transform: scale(.97); }
-    .btn-db *, .btn-db svg { color: #fff !important; }
-    /* Dunkelmodus: nur roter Rahmen und weißer Text */
-    html.dark .btn-db { background: transparent !important; border: 1.5px solid #EC0016 !important; box-shadow: none !important; }
-    html.dark .btn-db:hover, html.dark .btn-db:active { background: rgba(236,0,22,.18) !important; }
-    /* Ziffern gleich breit, Null ohne Punkt/Strich (Fira Sans) */
-    body, input, textarea, select, button { font-variant-numeric: tabular-nums; }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 9999px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tf-Aufträge</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tf-Aufträge">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--fn:"DB Neo Sans","DB Sans","Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--ibd:#cbd5e1;--in:#f8fafc;--sec:rgba(226,232,240,.8);--ac:#EC0016;--acd:#C20012;--am:#b45309;--ok:#059669;--hb:rgba(255,255,255,.92);color-scheme:light}
+html.dark{--bg:#020617;--card:#0f172a;--tx:#f1f5f9;--mu:#94a3b8;--bd:#1e293b;--ibd:#334155;--in:#020617;--sec:#1e293b;--am:#fcd34d;--ok:#34d399;--hb:rgba(15,23,42,.95);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 var(--fn);overscroll-behavior-y:contain}
+::selection{background:var(--ac);color:#fff}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hidden{display:none!important}
+.hdr{position:sticky;top:0;z-index:30;background:var(--hb);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);padding:12px 16px}
+.in,main{max-width:672px;margin-inline:auto}
+.hdr .in{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lg{display:flex;align-items:center;gap:10px;min-width:0}
+.tile{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 15px -3px rgba(220,38,38,.2)}
+h1{margin:0;font-size:16px;font-weight:700;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
+.lg p{margin:2px 0 0;font-size:12px;color:var(--mu);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:#10b981;flex:none}
+.rt{display:flex;gap:8px;flex:none}
+.ib{display:flex;align-items:center;gap:6px;padding:10px;border-radius:12px;background:var(--sec);color:var(--tx);border:1px solid var(--ibd);font:600 13px var(--fn);text-decoration:none}
+a.ib{background:var(--ac);border-color:var(--ac);color:#fff}
+.sun{display:none;color:#fbbf24}html.dark .sun{display:block}html.dark .moon{display:none}
+main{padding:16px 16px 112px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.blk{border-left:5px solid var(--c,var(--bd))}
+.blk>h3{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--c)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding-bottom:12px;margin-bottom:12px}
+.ch h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}.ch h2 svg{color:var(--ac)}
+.bdg{font-size:11px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--sec);color:var(--mu)}
+.sh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:4px 4px 10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{display:block;margin-bottom:12px}.f>span{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 6px}
+input,textarea{width:100%;font:700 18px var(--fn);padding:12px 14px;border-radius:12px;border:1px solid var(--ibd);background:var(--in);color:var(--tx);outline:none;transition:border-color .15s,box-shadow .15s}
+input[data-t=c]{text-transform:uppercase}
+input:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 2px rgba(236,0,22,.2)}
+input[type=datetime-local],input[type=time]{font:500 16px var(--fn);min-height:48px}
+textarea{font:500 15px var(--fn);min-height:48px;resize:vertical}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}.chips .chip{min-width:0;width:100%}
+.chip{flex:1 1 auto;min-width:44%;padding:12px 10px;border-radius:12px;border:1.5px solid rgba(236,0,22,.55);background:transparent;color:var(--tx);font:600 14px var(--fn);text-align:center;transition:transform .1s}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.seg{display:flex;gap:8px;margin-bottom:4px}.seg .chip{min-width:0;flex:1}
+.seg .chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;font-size:16px;margin-top:8px;box-shadow:0 10px 15px -3px rgba(220,38,38,.25);transition:transform .1s,background .15s}
+.btn:hover{background:var(--acd)}
+.btn.s{box-shadow:none;font-size:14px;font-weight:600}
+.btn.a{box-shadow:none;font-size:14px;font-weight:600}
+.btn:active,.chip:active,.ib:active{transform:scale(.97)}
+.mini{border:0;background:var(--ac);color:#fff;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:600}
+.vg{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:8px}
+@media(min-width:640px){.vg{grid-template-columns:5fr 3fr 4fr}}
+.vc1{position:relative}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px;min-height:18px}.lh label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.auto{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(16,185,129,.15);color:var(--ok)}
+.rel{position:relative}.x{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mu);padding:4px;display:flex}
+.x svg{width:16px;height:16px}
+.ac{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 20px 25px -5px rgba(0,0,0,.3);max-height:240px;overflow-y:auto}
+.ac button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);padding:10px 12px;color:var(--tx);font-size:14px}
+.ac button:last-child{border-bottom:0}.ac b,.mono{font-family:var(--fn)}.ac i{font-style:normal;color:var(--ac);font-weight:700;margin-left:8px;font-family:var(--fn)}.ac small{display:block;color:var(--mu);font-size:12px}
+.hp{display:flex;gap:6px;align-items:flex-start;font-size:11px;color:var(--mu);margin:0 0 12px}.hp svg{width:14px;height:14px;color:var(--ac);margin-top:2px}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 8px}
+.sug button{border:1px dashed var(--ac);background:none;color:var(--tx);border-radius:10px;padding:6px 10px;font:600 14px var(--fn)}
+.hint{font-size:13px;color:var(--ok);margin:-4px 2px 10px;font-weight:600}
+.rueck{background:var(--in);border:1px dashed var(--ibd);border-radius:12px;padding:12px;margin-top:8px}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.hd{display:flex;justify-content:space-between;gap:8px;font-weight:700}.hd small{color:var(--mu);font-weight:500}
+.ln{margin:6px 0 0;font-size:14px;padding-left:10px;border-left:3px solid var(--c,var(--bd))}
+.mu{color:var(--mu);font-size:13px;text-align:center;margin:14px}
+.wk{color:var(--am);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--hb);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .in{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px}
+.nb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:0;border-radius:12px;background:none;color:var(--mu);font:500 11px var(--fn)}
+.nb.on{color:var(--ac);background:rgba(236,0,22,.1);font-weight:600}
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:60;background:#059669;color:#fff;border:1px solid rgba(52,211,153,.3);padding:10px 16px;border-radius:12px;font:600 14px var(--fn);box-shadow:0 10px 25px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+input,textarea,button{font-variant-numeric:tabular-nums}body{font-variant-numeric:tabular-nums}
+html.dark .btn,html.dark .mini,html.dark a.ib{background:transparent;border:1.5px solid var(--ac);color:#fff;box-shadow:none}
+html.dark .btn:hover,html.dark .btn:active,html.dark .mini:active,html.dark a.ib:active{background:rgba(236,0,22,.18)}
+html.dark .chip{border-color:var(--ac);color:#fff}
+html.dark .chip.on,html.dark .seg .chip.on{background:rgba(236,0,22,.35);border-color:var(--ac);color:#fff}
+#pwa-banner{max-width:672px;margin:12px auto 0;padding:0 16px}
+.pb{background:#0f172a;color:#fff;border:1px solid rgba(236,0,22,.4);border-radius:16px;padding:14px;box-shadow:0 10px 15px -3px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:space-between;gap:12px}
+html.dark .pb{background:rgba(30,41,59,.95)}
+.pb .t{display:flex;align-items:center;gap:12px;min-width:0}
+.pi{width:36px;height:36px;border-radius:12px;background:rgba(236,0,22,.2);border:1px solid rgba(236,0,22,.4);display:flex;align-items:center;justify-content:center;color:var(--ac);flex:none}
+.pb p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pb b{font-size:13px}.pb small{display:block;font-size:11px;color:#cbd5e1}
+.pb .a{display:flex;align-items:center;gap:6px;flex:none}
+.pbtn{padding:9px 12px;border-radius:12px;border:0;background:var(--ac);color:#fff;font-size:12px;font-weight:700;transition:transform .1s}
+html.dark .pbtn{background:transparent;border:1.5px solid var(--ac)}
+.pbtn:active{transform:scale(.97);background:rgba(236,0,22,.18)}
+.pdx{background:none;border:0;color:#94a3b8;padding:8px;border-radius:12px;display:flex}.pdx svg{width:16px;height:16px}
+.hdc{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--bd);padding-bottom:12px;margin-bottom:12px}
+.hdc .l{display:flex;align-items:center;gap:10px;min-width:0}.hdc h2{margin:0;font-size:16px;font-weight:700}.hdc p{margin:2px 0 0;font-size:12px;color:var(--mu)}
+.hdt{margin:0 0 12px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}.hdt svg{color:var(--mu);width:18px;height:18px}
+.it{width:36px;height:36px;border-radius:12px;background:rgba(236,0,22,.1);border:1px solid rgba(236,0,22,.25);display:flex;align-items:center;justify-content:center;color:var(--ac);flex:none}
+.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--sec);color:var(--mu);flex:none;text-align:center}
+.pill.ok{background:rgba(16,185,129,.15);color:var(--ok)}.pill.am{background:rgba(245,158,11,.15);color:var(--am)}.pill.sk{background:rgba(14,165,233,.15);color:#0284c7}
+html.dark .pill.sk{color:#38bdf8}
+.pd{font-size:13px;color:var(--mu);line-height:1.6;margin:0 0 12px}
+.gd{padding:14px;border-radius:12px;background:var(--in);border:1px solid var(--bd);font-size:12px;color:var(--mu)}
+.gd p{margin:0 0 6px;font-weight:700;color:var(--tx);display:flex;gap:6px;align-items:center}.gd svg{width:14px;height:14px;color:var(--ac)}.gd ul{margin:0;padding-left:16px}.gd li{margin-bottom:4px}
+.stt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;padding:14px;border-radius:12px;background:var(--in);border:1px solid var(--bd);margin-bottom:12px}
+.stt b{display:block;font-size:20px;font-weight:800}.stt small{color:var(--mu);font-size:12px}
+.gr{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:640px){.gr{grid-template-columns:1fr 1fr}}
+.gr .btn{margin-top:0}label.btn{cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}
+.imp{border-top:1px solid var(--bd);margin-top:14px;padding-top:12px}
+.cap{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.rad{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:500;margin:8px 0}.rad label{display:flex;gap:6px;align-items:center;cursor:pointer}.rad input{width:auto;accent-color:var(--ac)}
+#imp-ta{font:500 12px var(--fn);min-height:96px;margin-bottom:4px}
+.cf{padding:14px;border-radius:12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);margin-top:12px}
+.cf p{margin:0 0 10px;font-size:12px;font-weight:500;color:#b91c1c}html.dark .cf p{color:#fca5a5}
+html:not(.dark) .chip{background:var(--ac);border-color:var(--ac);color:#fff}
+html:not(.dark) .chip.on{background:#8f000f;border-color:#8f000f;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ac)}
+html:not(.dark) .chips .chip.on::before{content:"✓ "}
+</style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-rail-red selection:text-white">
-
-  <!-- KOPFZEILE -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-rail-red flex items-center justify-center text-white shadow-lg shadow-red-600/20 shrink-0">
-          <i data-lucide="train-front" class="w-5 h-5"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight truncate">Tf-Fahrzeugbuch</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-            <span class="truncate">Lokal gespeichert · Tunnel- &amp; Funkloch-tauglich</span>
-          </p>
-        </div>
+<body>
+<header class="hdr"><div class="in">
+  <div class="lg"><div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg></div><div><h1>Tf-Aufträge</h1><p><i class="dot"></i>Lokal gespeichert</p></div></div>
+  <div class="rt"><a class="ib" href="../" title="Zum Tf-Fahrzeugbuch">Tf-Buch</a>
+    <button id="theme" class="ib" type="button" aria-label="Nachtschicht- und Tagmodus umschalten"><span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button></div>
+</div></header>
+<div id="pwa-banner" class="hidden"><div class="pb">
+  <div class="t"><div class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div>
+    <div style="min-width:0"><p><b>Als Smartphone-App installieren</b></p><p><small>Vollbild ohne Browserleiste &amp; sofort im Tunnel bereit</small></p></div></div>
+  <div class="a"><button type="button" class="pbtn" id="pb-i">Installieren</button>
+    <button type="button" class="pdx" id="pb-x" aria-label="Installationshinweis schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+</div></div>
+<main>
+  <section id="tab-erfassen"><div id="form"></div></section>
+  <section id="tab-liste" class="hidden"><h2 class="sh">Erfasste Aufträge</h2>
+    <input id="q" data-t="n" inputmode="numeric" pattern="[0-9]*" placeholder="Suche nach Tz- oder Fahrzeugnummer" enterkeyhint="search" autocomplete="off" style="margin-bottom:12px">
+    <div id="list"></div></section>
+  <section id="tab-backup" class="hidden">
+    <div class="card">
+      <div class="hdc"><div class="l"><div class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div><div><h2>App auf Smartphone installieren (PWA)</h2><p>Homescreen-Icon, Vollbildmodus &amp; Offline-Cache</p></div></div>
+        <span id="pwa-status-badge" class="pill">Status wird geprüft…</span></div>
+      <p id="pwa-status-description" class="pd"></p>
+      <button type="button" id="btn-pwa-install" class="btn" style="margin-top:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13v8l-4-4"/><path d="m12 21 4-4"/><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/></svg><span>Jetzt als App installieren</span></button>
+      <div class="gd" style="margin-top:12px"><p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Manuelle Installation auf dem Smartphone:</p>
+        <ul><li><b>Android (Chrome):</b> Oben rechts auf <b>⋮</b> tippen → <b>„Zum Startbildschirm hinzufügen“</b> oder <b>„App installieren“</b> wählen.</li>
+        <li><b>iPhone / iPad (Safari):</b> Unten auf das <b>Teilen-Symbol</b> tippen → <b>„Zum Home-Bildschirm“</b> auswählen.</li></ul></div>
+    </div>
+    <div class="card">
+      <div class="hdc" style="align-items:center"><div class="l"><span style="color:var(--ac);display:flex"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span><div><h2>Offline-Speicher &amp; JSON-Backup</h2><p>Alle Daten liegen lokal im Browser – auch ohne Netz in Tunneln oder Funklöchern verfügbar.</p></div></div></div>
+      <div id="bk-stats" class="stt"></div>
+      <div class="gr">
+        <button type="button" id="bk-exp" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 12-4-4m4 4 4-4"/><path d="M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></svg>JSON-Backup exportieren</button>
+        <label class="btn s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12-4 4m4-4 4 4"/><path d="M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></svg>JSON-Datei wählen<input type="file" id="bk-file" accept=".json,application/json" hidden></label>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <div id="header-stats-badge" class="hidden sm:flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"></div>
-        <a href="Auftragsbuch/" class="btn-db flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition active:scale-95" style="text-decoration:none">Tf-Aufträge</a>
-        <button id="theme-toggle" type="button" aria-label="Nachtschicht- und Tagmodus umschalten"
-          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition active:scale-95">
-          <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
-          <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-slate-700"></i>
-        </button>
+      <div class="imp">
+        <label for="imp-ta" class="cap">JSON-Backup direkt einfügen / prüfen</label>
+        <div class="rad"><label><input type="radio" name="import-mode" value="merge" checked><span>Zusammenführen (Merge)</span></label>
+          <label><input type="radio" name="import-mode" value="replace"><span>Bestehendes ersetzen</span></label></div>
+        <textarea id="imp-ta" rows="4" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder='{"app":"Tf-Aufträge","version":1,"data":{"orders":[...]}}'></textarea>
+        <button type="button" id="bk-imp" class="btn s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></svg>Eingefügtes JSON importieren</button>
       </div>
     </div>
-  </header>
-
-  <!-- TOAST-MELDUNGEN (Ersatz für alert()) -->
-  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
-
-  <!-- DEZENTES PWA-INSTALLATIONS-BANNER (erscheint automatisch bei beforeinstallprompt) -->
-  <div id="pwa-install-banner" class="hidden max-w-2xl w-full mx-auto px-4 pt-3">
-    <div class="bg-slate-900 dark:bg-slate-800/95 text-white rounded-2xl p-3.5 border border-rail-red/40 shadow-lg flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-rail-red/20 border border-rail-red/40 flex items-center justify-center text-rail-red shrink-0">
-          <i data-lucide="smartphone" class="w-5 h-5"></i>
-        </div>
-        <div class="min-w-0">
-          <p class="text-xs sm:text-sm font-bold truncate">Als Smartphone-App installieren</p>
-          <p class="text-[11px] text-slate-300 truncate">Vollbild ohne Browserleiste &amp; sofort im Tunnel bereit</p>
-        </div>
+    <div class="card">
+      <h3 class="hdt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>Beispieldaten &amp; Zurücksetzen</h3>
+      <div class="gr">
+        <button type="button" id="bk-demo" class="btn s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>Beispieldaten laden</button>
+        <button type="button" id="bk-clear" class="btn s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>Alle Daten löschen</button>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="btn-banner-install"
-          class="btn-db px-3 py-2 rounded-xl bg-rail-red hover:bg-rail-redDark text-white text-xs font-bold transition active:scale-95">
-          Installieren
-        </button>
-        <button type="button" id="btn-banner-dismiss" aria-label="Installationshinweis schließen"
-          class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700/70 transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
+      <div id="bk-cf" class="cf hidden"><p>Sicherheitsabfrage: Alle erfassten Aufträge unwiderruflich löschen?</p>
+        <div class="row" style="margin-top:0"><button type="button" id="bk-yes" class="btn" style="margin-top:0">Ja, unwiderruflich löschen</button><button type="button" id="bk-no" class="btn s" style="margin-top:0">Abbrechen</button></div></div>
     </div>
-  </div>
+  </section>
+</main>
+<nav><div class="in">
+  <button class="nb on" type="button" data-tab="erfassen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8M12 8v8"/></svg><span>Erfassen</span></button>
+  <button class="nb" type="button" data-tab="liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Aufträge</span></button>
+  <button class="nb" type="button" data-tab="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>Backup</span></button>
+</div></nav>
+<div id="toast"></div>
 
-  <!-- HAUPTBEREICH -->
-  <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-4 pb-28">
-
-    <!-- ==================== BEREICH 1: ERFASSEN ==================== -->
-    <section id="tab-erfassen" class="space-y-5">
-      <!-- Kennzahlen-Leiste -->
-      <div id="quick-stats-grid" class="grid grid-cols-3 gap-2.5"></div>
-
-      <!-- Schnellerfassungs-Formular -->
-      <form id="shift-form" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
-            <i data-lucide="gauge" class="w-5 h-5 text-rail-red"></i>
-            Fahrzeug-Einsatz erfassen
-          </h2>
-          <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Schnellerfassung</span>
-        </div>
-
-        <!-- Fahrzeugnummer, Tz-Nummer & Baureihe -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-5 relative">
-            <div class="flex items-center justify-between gap-1 mb-1.5">
-              <label for="input-vehicle-num" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Fahrzeugnummer
-              </label>
-              <span id="badge-auto-vehicle" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                Auto-ergänzt
-              </span>
-            </div>
-            <div class="relative">
-              <input type="text" id="input-vehicle-num" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off"
-                placeholder="z. B. 407 007"
-                class="w-full font-mono text-base sm:text-lg font-bold pl-3.5 pr-9 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red focus:ring-2 focus:ring-rail-red/20 outline-none transition" />
-              <button type="button" id="clear-vehicle-input" aria-label="Eingabe leeren"
-                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-            <!-- Auto-Vervollständigung -->
-            <div id="vehicle-autocomplete" class="hidden absolute left-0 right-0 top-full mt-1 z-20 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/70"></div>
-          </div>
-
-          <div class="sm:col-span-3">
-            <div class="flex items-center justify-between gap-1 mb-1.5">
-              <label for="input-tz-num" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Tz-Nummer
-              </label>
-              <span id="badge-auto-tz" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                Auto-ergänzt
-              </span>
-            </div>
-            <input type="text" id="input-tz-num" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off"
-              placeholder="z. B. Tz 707"
-              class="w-full font-mono text-base font-bold px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red focus:ring-2 focus:ring-rail-red/20 outline-none transition" />
-          </div>
-
-          <div class="sm:col-span-4">
-            <label for="input-series" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Baureihe (Auto)
-            </label>
-            <input type="text" id="input-series" inputmode="text" autocorrect="off" spellcheck="false" enterkeyhint="next" autocomplete="off"
-              placeholder="z. B. BR 407 (Velaro D)"
-              class="w-full font-mono text-sm sm:text-base font-semibold px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none transition" />
-          </div>
-        </div>
-
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1 flex items-start gap-1.5">
-          <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-rail-red shrink-0 mt-0.5"></i>
-          <span>Mindestens <strong>Fahrzeugnummer oder Tz-Nummer</strong> angeben – beide Felder ergänzen sich automatisch gegenseitig (<span class="font-mono">407 007 ↔ Tz 707</span>).</span>
-        </p>
-
-        <!-- Live-Störungs-Vorschau -->
-        <div id="live-vehicle-preview" class="hidden rounded-xl border p-3.5 transition-all"></div>
-
-        <!-- Datum, Uhrzeit & "Jetzt"-Button -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-5">
-            <label for="input-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Datum *
-            </label>
-            <input type="date" id="input-date" required
-              class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm font-medium" />
-          </div>
-          <div class="sm:col-span-4">
-            <label for="input-time" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Uhrzeit *
-            </label>
-            <input type="time" id="input-time" required
-              class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm font-medium" />
-          </div>
-          <div class="sm:col-span-3">
-            <button type="button" id="btn-set-now"
-              class="btn-db w-full py-3 px-3 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-1.5 transition active:scale-95 border border-slate-300 dark:border-slate-700">
-              <i data-lucide="clock" class="w-4 h-4 text-rail-red"></i>
-              Jetzt
-            </button>
-          </div>
-        </div>
-
-        <!-- Zugnummer / Strecke / Schichtnotiz -->
-        <div>
-          <label for="input-duty-note" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-            Zugnummer / Strecke / Schichtnotiz (optional)
-          </label>
-          <input type="text" id="input-duty-note"
-            placeholder="z. B. ICE 942 (Frankfurt Hbf – Paris Est), Bereitstellung oder Lz"
-            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
-        </div>
-
-        <!-- Direkter Toggle: Neue Eigenheit / Störung miterfassen -->
-        <div class="pt-0.5">
-          <button type="button" id="toggle-inline-quirk"
-            class="btn-db w-full py-2.5 px-3.5 rounded-xl border border-dashed border-amber-500/60 bg-amber-500/10 hover:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-sm font-semibold flex items-center justify-between transition">
-            <span class="flex items-center gap-2">
-              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 shrink-0"></i>
-              <span>Neue Eigenheit / Störung direkt miterfassen?</span>
-            </span>
-            <i data-lucide="chevron-down" id="inline-quirk-chevron" class="w-4 h-4 transition-transform shrink-0"></i>
-          </button>
-
-          <div id="inline-quirk-fields" class="hidden mt-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div>
-              <label for="inline-quirk-text" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                Beschreibung der Eigenheit oder Störung
-              </label>
-              <textarea id="inline-quirk-text" rows="2"
-                placeholder="z. B. Fst 1: Sifa-Fußtaster prellt leicht, Zugkraftsteller weich"
-                class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-amber-500 outline-none text-sm"></textarea>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label for="inline-quirk-cat" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Kategorie</label>
-                <select id="inline-quirk-cat" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm outline-none">
-                  <option value="Eigenheit">Eigenheit</option>
-                  <option value="Störung">Störung</option>
-                  <option value="Bremse">Bremse</option>
-                  <option value="Tür/Einstieg">Tür / Einstieg</option>
-                  <option value="Zugsteuerung/PZB/LZB/ETCS">Zugsteuerung / PZB / LZB / ETCS</option>
-                  <option value="Klima/Heizung">Klima / Heizung</option>
-                  <option value="Akustik/Fahrwerk">Akustik / Fahrwerk</option>
-                  <option value="Sonstiges">Sonstiges</option>
-                </select>
-              </div>
-              <div>
-                <label for="inline-quirk-sev" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Schweregrad / Status</label>
-                <select id="inline-quirk-sev" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm outline-none">
-                  <option value="info">Eigenheit / Hinweis (offen)</option>
-                  <option value="warning">Störung (offen)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Speichern-Button -->
-        <button type="submit"
-          class="btn-db w-full py-3.5 px-5 rounded-xl bg-rail-red hover:bg-rail-redDark text-white font-bold text-base shadow-lg shadow-red-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-          Einsatz speichern
-        </button>
-      </form>
-
-      <!-- Letzte 3 Einsätze -->
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between px-1">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Zuletzt bediente Fahrzeuge</h3>
-          <button type="button" onclick="switchTab('historie')" class="btn-db text-xs font-semibold text-rail-red hover:underline">Zur Historie →</button>
-        </div>
-        <div id="recent-shifts-list" class="space-y-2.5"></div>
-      </div>
-    </section>
-
-    <!-- ==================== BEREICH 2: FAHRZEUGE ==================== -->
-    <section id="tab-fahrzeuge" class="hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="font-bold text-lg flex items-center gap-2">
-              <i data-lucide="wrench" class="w-5 h-5 text-amber-500"></i>
-              Fahrzeugakte &amp; Störungen
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Fahrzeugnummer, Tz-Nummer, Einsätze &amp; hinterlegte Eigenheiten/Störungen</p>
-          </div>
-          <button type="button" onclick="openQuirkModal()"
-            class="btn-db px-3.5 py-2.5 rounded-xl bg-rail-red hover:bg-rail-redDark text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md shadow-red-600/20 active:scale-95 transition shrink-0">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Neue Notiz
-          </button>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="vehicle-search" enterkeyhint="search" autocomplete="off"
-              placeholder="Suche nach Fzg-Nr., Tz (z. B. 707 / Tz 707), BR oder Text..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
-          </div>
-          <select id="vehicle-quirk-filter" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm outline-none font-medium">
-            <option value="ALL">Alle Fahrzeuge</option>
-            <option value="OPEN_QUIRKS">Mit offenen Störungen/Eigenheiten</option>
-            <option value="WARNINGS">Nur Störungen</option>
-            <option value="INFO_ONLY">Nur Eigenheiten / Hinweise</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="vehicles-database-list" class="space-y-3"></div>
-    </section>
-
-    <!-- ==================== BEREICH 3: HISTORIE ==================== -->
-    <section id="tab-historie" class="hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-lg flex items-center gap-2">
-            <i data-lucide="history" class="w-5 h-5 text-rail-red"></i>
-            Chronologische Diensthistorie
-          </h2>
-          <span id="history-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 Einträge</span>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="history-search" enterkeyhint="search" autocomplete="off"
-              placeholder="Fzg-Nr., Tz-Nr., Baureihe, Zug/Strecke oder Störungen durchsuchen..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
-          </div>
-          <select id="history-series-filter" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm outline-none font-medium">
-            <option value="ALL">Alle Baureihen</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="full-history-list" class="space-y-3"></div>
-    </section>
-
-    <!-- ==================== BEREICH 4: BACKUP ==================== -->
-    <section id="tab-backup" class="hidden space-y-4">
-      <!-- PWA-Installations-Karte -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3.5">
-        <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-rail-red/10 border border-rail-red/25 flex items-center justify-center text-rail-red shrink-0">
-              <i data-lucide="smartphone" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="font-bold text-base sm:text-lg">App auf Smartphone installieren (PWA)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Homescreen-Icon, Vollbildmodus &amp; Offline-Cache</p>
-            </div>
-          </div>
-          <span id="pwa-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
-            Status wird geprüft…
-          </span>
-        </div>
-
-        <p id="pwa-status-description" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-
-        <div id="pwa-install-action-row" class="flex flex-col sm:flex-row gap-2.5">
-          <button type="button" id="btn-pwa-install"
-            class="btn-db w-full py-3 px-4 rounded-xl bg-rail-red hover:bg-rail-redDark disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-red-600/20 flex items-center justify-center gap-2 transition active:scale-95">
-            <i data-lucide="download-cloud" class="w-4 h-4"></i>
-            <span>Jetzt als App installieren</span>
-          </button>
-        </div>
-
-        <div id="pwa-manual-guide" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
-          <p class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-            <i data-lucide="info" class="w-3.5 h-3.5 text-rail-red shrink-0"></i>
-            Manuelle Installation auf dem Smartphone:
-          </p>
-          <ul class="list-disc pl-4 space-y-1">
-            <li><strong>Android (Chrome):</strong> Oben rechts auf <span class="font-mono font-bold">⋮</span> tippen → <strong>„Zum Startbildschirm hinzufügen“</strong> oder <strong>„App installieren“</strong> wählen.</li>
-            <li><strong>iPhone / iPad (Safari):</strong> Unten auf das <strong>Teilen-Symbol</strong> tippen → <strong>„Zum Home-Bildschirm“</strong> auswählen.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
-        <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <i data-lucide="database" class="w-5 h-5 text-rail-red"></i>
-          <div>
-            <h2 class="font-bold text-lg">Offline-Speicher &amp; JSON-Backup</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Alle Daten liegen lokal im Browser – auch ohne Netz in Tunneln oder Funklöchern verfügbar.</p>
-          </div>
-        </div>
-
-        <div id="backup-stats-box" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-2 text-center"></div>
-
-        <!-- Export & Datei-Upload -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <button type="button" id="btn-export-json"
-            class="btn-db py-3.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-sm flex items-center justify-center gap-2 border border-slate-700 transition active:scale-95">
-            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
-            JSON-Backup exportieren
-          </button>
-
-          <label class="py-3.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 border border-slate-300 dark:border-slate-700 cursor-pointer transition active:scale-95">
-            <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
-            JSON-Datei wählen
-            <input type="file" id="input-import-json-file" accept=".json,application/json" class="hidden" />
-          </label>
-        </div>
-
-        <!-- JSON Einfügen + Merge / Ersetzen Modus -->
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label for="import-json-textarea" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              JSON-Backup direkt einfügen / prüfen
-            </label>
-            <div class="flex items-center gap-3 text-xs font-medium">
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input type="radio" name="import-mode" value="merge" checked class="text-rail-red focus:ring-rail-red" />
-                <span>Zusammenführen (Merge)</span>
-              </label>
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input type="radio" name="import-mode" value="replace" class="text-rail-red focus:ring-rail-red" />
-                <span>Bestehendes ersetzen</span>
-              </label>
-            </div>
-          </div>
-
-          <textarea id="import-json-textarea" rows="4"
-            placeholder='{"version":1,"exportedAt":"...","data":{"shifts":[...],"quirks":[...]}}'
-            class="w-full font-mono text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none"></textarea>
-
-          <button type="button" id="btn-import-json-text"
-            class="btn-db w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 font-bold text-sm border border-amber-500/40 flex items-center justify-center gap-2 transition">
-            <i data-lucide="file-check-2" class="w-4 h-4"></i>
-            Eingefügtes JSON importieren
-          </button>
-        </div>
-      </div>
-
-      <!-- Beispieldaten & Zurücksetzen -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="sliders" class="w-4 h-4 text-slate-400"></i>
-          Beispieldaten &amp; Zurücksetzen
-        </h3>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <button type="button" id="btn-load-demo"
-            class="btn-db flex-1 py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 transition">
-            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-            Beispieldaten laden
-          </button>
-          <button type="button" id="btn-clear-all"
-            class="btn-db flex-1 py-3 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 border border-red-500/30 transition">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-            Alle Daten löschen
-          </button>
-        </div>
-
-        <div id="delete-confirm-box" class="hidden p-3.5 rounded-xl bg-red-500/10 border border-red-500/40 space-y-2.5">
-          <p class="text-xs font-medium text-red-700 dark:text-red-300">
-            Sicherheitsabfrage: Alle erfassten Einsätze, Tz-Zuordnungen und Fahrzeugstörungen unwiderruflich löschen?
-          </p>
-          <div class="flex gap-2">
-            <button type="button" id="btn-confirm-wipe" class="btn-db px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Ja, unwiderruflich löschen</button>
-            <button type="button" id="btn-cancel-wipe" class="btn-db px-3.5 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Abbrechen</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- UNTERE NAVIGATION -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
-    <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1 px-2 py-1.5">
-      <button type="button" data-tab="erfassen" class="nav-btn active flex flex-col items-center justify-center py-2 px-1 rounded-xl text-rail-red bg-rail-red/10 font-semibold transition">
-        <i data-lucide="plus-square" class="w-5 h-5 mb-0.5"></i>
-        <span class="text-[11px]">Erfassen</span>
-      </button>
-      <button type="button" data-tab="fahrzeuge" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition relative">
-        <i data-lucide="train" class="w-5 h-5 mb-0.5"></i>
-        <span class="text-[11px]">Fahrzeuge</span>
-        <span id="nav-quirk-dot" class="hidden absolute top-1.5 right-1/4 w-2 h-2 rounded-full bg-amber-500"></span>
-      </button>
-      <button type="button" data-tab="historie" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition">
-        <i data-lucide="history" class="w-5 h-5 mb-0.5"></i>
-        <span class="text-[11px]">Historie</span>
-      </button>
-      <button type="button" data-tab="backup" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition">
-        <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i>
-        <span class="text-[11px]">Backup</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- MODAL: STÖRUNG / EIGENHEIT ANLEGEN ODER BEARBEITEN -->
-  <div id="quirk-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <h3 id="modal-title" class="font-bold text-lg flex items-center gap-2">
-          <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500"></i>
-          Eigenheit / Störung erfassen
-        </h3>
-        <button type="button" onclick="closeQuirkModal()" aria-label="Modal schließen"
-          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-200">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form id="quirk-modal-form" class="space-y-3.5">
-        <input type="hidden" id="modal-quirk-id" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <div class="sm:col-span-5">
-            <div class="flex items-center justify-between gap-1 mb-1">
-              <label for="modal-vehicle-num" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Fahrzeugnummer</label>
-              <span id="modal-badge-auto-vehicle" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Auto</span>
-            </div>
-            <input type="text" id="modal-vehicle-num" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off" placeholder="z. B. 407 007"
-              class="w-full font-mono font-bold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
-          </div>
-          <div class="sm:col-span-3">
-            <div class="flex items-center justify-between gap-1 mb-1">
-              <label for="modal-tz-num" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Tz-Nummer</label>
-              <span id="modal-badge-auto-tz" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Auto</span>
-            </div>
-            <input type="text" id="modal-tz-num" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off" placeholder="Tz 707"
-              class="w-full font-mono font-bold px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
-          </div>
-          <div class="sm:col-span-4">
-            <label for="modal-series" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Baureihe</label>
-            <input type="text" id="modal-series" inputmode="text" autocorrect="off" spellcheck="false" enterkeyhint="next" autocomplete="off" placeholder="z. B. BR 407 (Velaro D)"
-              class="w-full font-mono font-semibold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm" />
-          </div>
-        </div>
-
-        <div>
-          <label for="modal-quirk-text" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Beschreibung *</label>
-          <textarea id="modal-quirk-text" rows="3" required placeholder="z. B. Fst 1: Sifa-Fußtaster prellt bei Kälte, Zugkraftsteller hakelig"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-rail-red outline-none text-sm"></textarea>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="modal-quirk-cat" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Kategorie</label>
-            <select id="modal-quirk-cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm outline-none">
-              <option value="Eigenheit">Eigenheit</option>
-              <option value="Störung">Störung</option>
-              <option value="Bremse">Bremse</option>
-              <option value="Tür/Einstieg">Tür / Einstieg</option>
-              <option value="Zugsteuerung/PZB/LZB/ETCS">Zugsteuerung / PZB / LZB / ETCS</option>
-              <option value="Klima/Heizung">Klima / Heizung</option>
-              <option value="Akustik/Fahrwerk">Akustik / Fahrwerk</option>
-              <option value="Sonstiges">Sonstiges</option>
-            </select>
-          </div>
-          <div>
-            <label for="modal-quirk-sev" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Schweregrad</label>
-            <select id="modal-quirk-sev" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm outline-none">
-              <option value="info">Eigenheit / Hinweis</option>
-              <option value="warning">Störung</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="pt-1">
-          <label class="flex items-center gap-2 cursor-pointer text-sm">
-            <input type="checkbox" id="modal-quirk-resolved" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
-            <span>Als behoben / erledigt markieren</span>
-          </label>
-        </div>
-
-        <div class="flex gap-2.5 pt-2">
-          <button type="button" onclick="closeQuirkModal()" class="btn-db flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">Abbrechen</button>
-          <button type="submit" class="btn-db flex-1 py-3 rounded-xl bg-rail-red hover:bg-rail-redDark text-white font-bold text-sm shadow-lg shadow-red-600/20">Speichern</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    // ==================== KONSTANTEN & STORAGE KEYS ====================
-    const STORAGE_KEY_DATA = 'tf_fahrzeugbuch_data_v2';
-    const STORAGE_KEY_LEGACY = 'tf_fahrzeugbuch_data_v1';
-    const STORAGE_KEY_INIT = 'tf_fahrzeugbuch_initialized_v2';
-    const STORAGE_KEY_THEME = 'tf_fahrzeugbuch_theme_v1';
-    const BACKUP_VERSION = 1;
+<script>
+const KEY='auftragsbuch_data_v1', TFKEY='tf_fahrzeugbuch_data_v2', mem={};
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+let db=[];try{db=JSON.parse(st.get(KEY)||'[]')}catch(e){}
+const save=()=>st.set(KEY,JSON.stringify(db));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`};
+const fahrt=()=>({zug:'',von:'',nach:''});
+const blank=tz=>({id:Date.now().toString(36),dt:now(),veh:'',br:'',tz:tz||'',note:'',on:{ab:0,um:0,zu:0,vo:0},
+  ab:{zug:'',tz:tz||'',gn:'',weck:''},um:{zug:'',tz:tz||'',gv:'',gn:'',typ:'',weck:''},zu:{...fahrt(),rueck:null},vo:{zug:'',tz:tz||'',g:'',typ:''}});
+let d=blank(), editing=null, delArm=null;
+const COL={ab:'#0ea5e9',um:'#f59e0b',zu:'#EC0016',vo:'#10b981'},COLT={um:'#020617'};
+const IC={x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',swap:'<svg viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>',chk:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',train:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg>'};
+const NAME={vo:'Vordienst',ab:'Abdienst',um:'Umstellen',zu:'Zugfahrt'};
+const fmtW=w=>w||'';
+const fmtD=s=>{const t=new Date(s);return isNaN(t)?s:`${pad(t.getDate())}.${pad(t.getMonth()+1)}. ${pad(t.getHours())}:${pad(t.getMinutes())}`};
+const get=(o,k)=>k.split('.').reduce((a,p)=>a&&a[p],o);
+const set=(o,k,v)=>{const p=k.split('.'),l=p.pop();p.reduce((a,x)=>a[x],o)[l]=v};
 
     const SERIES_RULES = {
       '401': 'BR 401 (ICE 1)',
@@ -630,28 +230,6 @@
       '642': 'BR 642 (Desiro Classic)'
     };
 
-    let appState = {
-      shifts: [],
-      quirks: []
-    };
-
-    // Bidirektionales Tracking für Hauptformular & Modal:
-    // Merkt sich, ob ein Feld manuell durch den Nutzer eingegeben wurde oder nur auto-ergänzt wurde.
-    const formSyncState = {
-      vehicleManual: false,
-      tzManual: false,
-      vehicleAutoFilled: false,
-      tzAutoFilled: false
-    };
-
-    const modalSyncState = {
-      vehicleManual: false,
-      tzManual: false,
-      vehicleAutoFilled: false,
-      tzAutoFilled: false
-    };
-
-    // ==================== NORMALISIERUNG & BIDIREKTIONALE TZ-LOGIK ====================
     function normalizeVehicleNumber(raw) {
       if (!raw) return '';
       const cleaned = String(raw).trim().toUpperCase().replace(/\s+/g, ' ');
@@ -811,1462 +389,168 @@
       return '';
     }
 
-    function getPrimaryVehicleLabel(vehicleNum, tzNum = '') {
-      const normVeh = normalizeVehicleNumber(vehicleNum);
-      const normTz = normalizeTzNumber(tzNum);
-      return normVeh || normTz || 'Unbekanntes Fahrzeug';
-    }
 
-    function getSecondaryTzLabel(vehicleNum, tzNum = '') {
-      const normVeh = normalizeVehicleNumber(vehicleNum);
-      const normTz = normalizeTzNumber(tzNum);
-      if (!normTz) return '';
-      if (!normVeh) return '';
-      return normTz;
-    }
-
-    function escapeHTML(str) {
-      if (str === undefined || str === null) return '';
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function formatDateGerman(isoDate) {
-      if (!isoDate) return '';
-      const parts = isoDate.split('-');
-      if (parts.length !== 3) return isoDate;
-      return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const palette = type === 'error'
-        ? 'bg-red-600 text-white border-red-400'
-        : type === 'warning'
-        ? 'bg-amber-500 text-slate-950 border-amber-300'
-        : 'bg-slate-900 dark:bg-emerald-600 text-white border-emerald-400/30';
-
-      toast.className = `${palette} px-4 py-3 rounded-xl shadow-xl border text-sm font-semibold transition-all duration-300 pointer-events-auto`;
-      toast.textContent = message;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3000);
-    }
-
-    function setCurrentDateTime() {
-      const now = new Date();
-      document.getElementById('input-date').value = now.toISOString().split('T')[0];
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('input-time').value = `${hh}:${mm}`;
-    }
-
-    // ==================== BEISPIELDATEN ====================
-    function getDemoData() {
-      const today = new Date();
-      const offsetDate = (days) => {
-        const d = new Date(today);
-        d.setDate(d.getDate() - days);
-        return d.toISOString().split('T')[0];
-      };
-
-      return {
-        shifts: [
-          {
-            id: 'sh-1',
-            vehicleNumber: '407 007',
-            tzNumber: 'Tz 707',
-            series: 'BR 407 (Velaro D)',
-            date: offsetDate(0),
-            time: '06:12',
-            note: 'ICE 942 (Frankfurt Hbf – Paris Est)'
-          },
-          {
-            id: 'sh-2',
-            vehicleNumber: '412 005',
-            tzNumber: 'Tz 9005',
-            series: 'BR 412 (ICE 4)',
-            date: offsetDate(0),
-            time: '11:45',
-            note: 'ICE 573 (Frankfurt Hbf – Berlin Ostbf)'
-          },
-          {
-            id: 'sh-3',
-            vehicleNumber: '401 012',
-            tzNumber: 'Tz 112',
-            series: 'BR 401 (ICE 1)',
-            date: offsetDate(1),
-            time: '15:20',
-            note: 'ICE 374 (Basel SBB – Berlin)'
-          },
-          {
-            id: 'sh-4',
-            vehicleNumber: '403 015',
-            tzNumber: 'Tz 315',
-            series: 'BR 403 (ICE 3)',
-            date: offsetDate(3),
-            time: '08:05',
-            note: 'ICE 525 (Köln Hbf – München Hbf)'
-          }
-        ],
-        quirks: [
-          {
-            id: 'qk-1',
-            vehicleNumber: '407 007',
-            tzNumber: 'Tz 707',
-            series: 'BR 407 (Velaro D)',
-            text: 'Fst 1: Übergang von elektrischer Bremse auf Druckluftbremse bei Nässe frühzeitig beobachten.',
-            category: 'Bremse',
-            severity: 'info',
-            resolved: false,
-            createdAt: offsetDate(2)
-          },
-          {
-            id: 'qk-2',
-            vehicleNumber: '412 005',
-            tzNumber: 'Tz 9005',
-            series: 'BR 412 (ICE 4)',
-            text: 'Sifa-Fußtaster rechts prellt gelegentlich – bei Bedarf Handtaster nutzen.',
-            category: 'Zugsteuerung/PZB/LZB/ETCS',
-            severity: 'warning',
-            resolved: false,
-            createdAt: offsetDate(1)
-          },
-          {
-            id: 'qk-3',
-            vehicleNumber: '401 012',
-            tzNumber: 'Tz 112',
-            series: 'BR 401 (ICE 1)',
-            text: 'Führerraum-Heizung Fst 2 regelt etwas träge, frühzeitig vorwählen.',
-            category: 'Klima/Heizung',
-            severity: 'info',
-            resolved: false,
-            createdAt: offsetDate(4)
-          },
-          {
-            id: 'qk-4',
-            vehicleNumber: '401 012',
-            tzNumber: 'Tz 112',
-            series: 'BR 401 (ICE 1)',
-            text: 'Scheibenwischer-Intervallstufe 1 ohne Funktion.',
-            category: 'Störung',
-            severity: 'warning',
-            resolved: true,
-            createdAt: offsetDate(10)
-          }
-        ]
-      };
-    }
-
-    // ==================== DATEN-NORMALISIERUNG & SPEICHER ====================
-    function sanitizeDataset(rawObj) {
-      if (!rawObj || typeof rawObj !== 'object') {
-        throw new Error('Ungültiges JSON-Objekt.');
-      }
-      const source = rawObj.data && typeof rawObj.data === 'object' ? rawObj.data : rawObj;
-      const rawShifts = Array.isArray(source.shifts) ? source.shifts : (Array.isArray(source.entries) ? source.entries : null);
-      const rawQuirks = Array.isArray(source.quirks) ? source.quirks : null;
-
-      if (!rawShifts || !rawQuirks) {
-        throw new Error('Felder "shifts" und "quirks" fehlen im Backup.');
-      }
-
-      const shifts = rawShifts
-        .filter(s => s && (s.vehicleNumber || s.tzNumber))
-        .map((s, idx) => {
-          let vehicleNumber = normalizeVehicleNumber(s.vehicleNumber || '');
-          let tzNumber = s.tzNumber ? normalizeTzNumber(s.tzNumber) : suggestTzNumber(vehicleNumber);
-          if (!vehicleNumber && tzNumber) {
-            vehicleNumber = suggestVehicleFromTz(tzNumber);
-          }
-          const series = (s.series && String(s.series).trim()) || detectSeriesFromNumber(vehicleNumber, tzNumber) || 'Unbekannte BR';
-          return {
-            id: String(s.id || `sh-${Date.now()}-${idx}`),
-            vehicleNumber,
-            tzNumber,
-            series,
-            date: String(s.date || new Date().toISOString().split('T')[0]),
-            time: String(s.time || '00:00'),
-            note: String(s.note || '').trim()
-          };
-        });
-
-      const quirks = rawQuirks
-        .filter(q => q && (q.vehicleNumber || q.tzNumber) && q.text)
-        .map((q, idx) => {
-          let vehicleNumber = normalizeVehicleNumber(q.vehicleNumber || '');
-          let tzNumber = q.tzNumber ? normalizeTzNumber(q.tzNumber) : suggestTzNumber(vehicleNumber);
-          if (!vehicleNumber && tzNumber) {
-            vehicleNumber = suggestVehicleFromTz(tzNumber);
-          }
-          const series = (q.series && String(q.series).trim()) || detectSeriesFromNumber(vehicleNumber, tzNumber) || 'Unbekannte BR';
-          return {
-            id: String(q.id || `qk-${Date.now()}-${idx}`),
-            vehicleNumber,
-            tzNumber,
-            series,
-            text: String(q.text).trim(),
-            category: String(q.category || 'Eigenheit').trim().replace(/^Macke$/i, 'Störung'),
-            severity: q.severity === 'warning' ? 'warning' : 'info',
-            resolved: Boolean(q.resolved),
-            createdAt: String(q.createdAt || new Date().toISOString().split('T')[0])
-          };
-        });
-
-      return { shifts, quirks };
-    }
-
-    function loadState() {
-      try {
-        const rawV2 = localStorage.getItem(STORAGE_KEY_DATA);
-        const rawV1 = localStorage.getItem(STORAGE_KEY_LEGACY);
-        const isInit = localStorage.getItem(STORAGE_KEY_INIT);
-
-        if (rawV2) {
-          appState = sanitizeDataset(JSON.parse(rawV2));
-        } else if (rawV1) {
-          appState = sanitizeDataset(JSON.parse(rawV1));
-          localStorage.setItem(STORAGE_KEY_INIT, 'true');
-          saveState(false);
-        } else if (!isInit) {
-          appState = getDemoData();
-          localStorage.setItem(STORAGE_KEY_INIT, 'true');
-          saveState(false);
-        }
-      } catch (err) {
-        console.error('Fehler beim Laden:', err);
-        showToast('Lokaler Speicher konnte nicht vollständig geladen werden.', 'error');
-      }
-    }
-
-    function saveState(shouldRender = true) {
-      try {
-        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
-        if (shouldRender) renderAll();
-      } catch (err) {
-        console.error('Speicherfehler:', err);
-        showToast('Speichern im Browser fehlgeschlagen.', 'error');
-      }
-    }
-
-    // ==================== VERKNÜPFUNG FAHRZEUGNUMMER & TZ-NUMMER ====================
-    function doesMatchVehicle(itemVehicleNum, itemTzNum, targetVehicleNum, targetTzNum) {
-      const normA = normalizeVehicleNumber(itemVehicleNum);
-      const normB = normalizeVehicleNumber(targetVehicleNum);
-      const tzKeyA = extractTzKey(itemTzNum);
-      const tzKeyB = extractTzKey(targetTzNum);
-
-      const numHit = Boolean(normA && normB && normA === normB);
-      const tzHit = Boolean(tzKeyA && tzKeyB && tzKeyA === tzKeyB);
-      return numHit || tzHit;
-    }
-
-    function getAllVehiclesSummary() {
-      const map = new Map();
-
-      const ensureEntry = (rawNum, rawTz, rawSeries) => {
-        const normNum = normalizeVehicleNumber(rawNum);
-        const normTz = normalizeTzNumber(rawTz);
-        const key = normNum || (normTz ? `TZ:${extractTzKey(normTz)}` : '');
-        if (!key) return null;
-
-        if (!map.has(key)) {
-          map.set(key, {
-            key,
-            vehicleNumber: normNum,
-            tzNumber: normTz || suggestTzNumber(normNum),
-            series: rawSeries || detectSeriesFromNumber(normNum, normTz) || 'Unbekannte BR',
-            shiftCount: 0,
-            lastShiftDate: '',
-            lastShiftTime: '',
-            lastNote: ''
-          });
-        }
-        const entry = map.get(key);
-        if (normNum && !entry.vehicleNumber) entry.vehicleNumber = normNum;
-        if (normTz && !entry.tzNumber) entry.tzNumber = normTz;
-        if (rawSeries && entry.series === 'Unbekannte BR') entry.series = rawSeries;
-        return entry;
-      };
-
-      const sortedShifts = [...appState.shifts].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-      sortedShifts.forEach(s => {
-        const entry = ensureEntry(s.vehicleNumber, s.tzNumber, s.series);
-        if (!entry) return;
-        entry.shiftCount += 1;
-        if (!entry.lastShiftDate) {
-          entry.lastShiftDate = s.date;
-          entry.lastShiftTime = s.time;
-          entry.lastNote = s.note || '';
-        }
-      });
-
-      appState.quirks.forEach(q => {
-        ensureEntry(q.vehicleNumber, q.tzNumber, q.series);
-      });
-
-      return Array.from(map.values()).map(v => {
-        const quirks = appState.quirks
-          .filter(q => doesMatchVehicle(q.vehicleNumber, q.tzNumber, v.vehicleNumber, v.tzNumber))
-          .sort((a, b) => Number(a.resolved) - Number(b.resolved));
-        const openQuirks = quirks.filter(q => !q.resolved);
-        return {
-          ...v,
-          quirks,
-          openCount: openQuirks.length,
-          hasWarning: openQuirks.some(q => q.severity === 'warning'),
-          hasInfo: openQuirks.some(q => q.severity !== 'warning')
-        };
-      }).sort((a, b) => {
-        const stampA = a.lastShiftDate ? `${a.lastShiftDate} ${a.lastShiftTime}` : '0000-00-00 00:00';
-        const stampB = b.lastShiftDate ? `${b.lastShiftDate} ${b.lastShiftTime}` : '0000-00-00 00:00';
-        return stampB.localeCompare(stampA) || a.vehicleNumber.localeCompare(b.vehicleNumber);
-      });
-    }
-
-    /**
-     * Bidirektionale Synchronisations-Hilfe für ein Feldpaar (Fahrzeugnummer <-> Tz-Nummer)
-     */
-    function syncFromVehicleInput(vehEl, tzEl, serEl, stateObj, badgeVehEl, badgeTzEl) {
-      const rawVeh = vehEl.value;
-      const trimmedVeh = rawVeh.trim();
-
-      if (!trimmedVeh) {
-        stateObj.vehicleManual = false;
-        stateObj.vehicleAutoFilled = false;
-        badgeVehEl.classList.add('hidden');
-
-        // Wenn Tz nur auto-ergänzt war, ebenfalls wieder leeren
-        if (!stateObj.tzManual || stateObj.tzAutoFilled) {
-          tzEl.value = '';
-          stateObj.tzManual = false;
-          stateObj.tzAutoFilled = false;
-          badgeTzEl.classList.add('hidden');
-        }
-        return;
-      }
-
-      stateObj.vehicleManual = true;
-      stateObj.vehicleAutoFilled = false;
-      badgeVehEl.classList.add('hidden');
-
-      const normVeh = normalizeVehicleNumber(trimmedVeh);
-
-      // Nur Tz überschreiben, wenn Tz nicht manuell vom Nutzer eingegeben wurde
-      if (!stateObj.tzManual || stateObj.tzAutoFilled || !tzEl.value.trim()) {
-        const known = getAllVehiclesSummary().find(v =>
-          normVeh && normalizeVehicleNumber(v.vehicleNumber) === normVeh && v.tzNumber
-        );
-        const derivedTz = (known && known.tzNumber) ? known.tzNumber : suggestTzNumber(normVeh);
-
-        if (derivedTz) {
-          tzEl.value = derivedTz;
-          stateObj.tzAutoFilled = true;
-          stateObj.tzManual = false;
-          badgeTzEl.classList.remove('hidden');
-        } else if (stateObj.tzAutoFilled) {
-          tzEl.value = '';
-          stateObj.tzAutoFilled = false;
-          badgeTzEl.classList.add('hidden');
-        }
-      }
-
-      const detectedSeries = detectSeriesFromNumber(normVeh, tzEl.value);
-      if (detectedSeries) {
-        serEl.value = detectedSeries;
-      }
-    }
-
-    function syncFromTzInput(vehEl, tzEl, serEl, stateObj, badgeVehEl, badgeTzEl) {
-      const rawTz = tzEl.value;
-      const trimmedTz = rawTz.trim();
-
-      if (!trimmedTz) {
-        stateObj.tzManual = false;
-        stateObj.tzAutoFilled = false;
-        badgeTzEl.classList.add('hidden');
-
-        // Wenn Fahrzeugnummer nur auto-ergänzt war, ebenfalls wieder leeren
-        if (!stateObj.vehicleManual || stateObj.vehicleAutoFilled) {
-          vehEl.value = '';
-          stateObj.vehicleManual = false;
-          stateObj.vehicleAutoFilled = false;
-          badgeVehEl.classList.add('hidden');
-        }
-        return;
-      }
-
-      stateObj.tzManual = true;
-      stateObj.tzAutoFilled = false;
-      badgeTzEl.classList.add('hidden');
-
-      const tzKey = extractTzKey(trimmedTz);
-
-      // Nur Fahrzeugnummer überschreiben, wenn diese nicht manuell vom Nutzer eingegeben wurde
-      if (!stateObj.vehicleManual || stateObj.vehicleAutoFilled || !vehEl.value.trim()) {
-        const known = getAllVehiclesSummary().find(v =>
-          tzKey && extractTzKey(v.tzNumber) === tzKey && v.vehicleNumber
-        );
-        const derivedVehicle = (known && known.vehicleNumber) ? known.vehicleNumber : suggestVehicleFromTz(trimmedTz);
-
-        if (derivedVehicle) {
-          vehEl.value = derivedVehicle;
-          stateObj.vehicleAutoFilled = true;
-          stateObj.vehicleManual = false;
-          badgeVehEl.classList.remove('hidden');
-        } else if (stateObj.vehicleAutoFilled) {
-          vehEl.value = '';
-          stateObj.vehicleAutoFilled = false;
-          badgeVehEl.classList.add('hidden');
-        }
-      }
-
-      const detectedSeries = detectSeriesFromNumber(vehEl.value, trimmedTz);
-      if (detectedSeries) {
-        serEl.value = detectedSeries;
-      }
-    }
-
-    function resetSyncBadges(stateObj, badgeVehEl, badgeTzEl) {
-      stateObj.vehicleManual = false;
-      stateObj.tzManual = false;
-      stateObj.vehicleAutoFilled = false;
-      stateObj.tzAutoFilled = false;
-      badgeVehEl.classList.add('hidden');
-      badgeTzEl.classList.add('hidden');
-    }
-
-    // ==================== THEME & NAVIGATION ====================
-    function initTheme() {
-      const saved = localStorage.getItem(STORAGE_KEY_THEME);
-      if (saved === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-      }
-    }
-
-    document.getElementById('theme-toggle').addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
-      const isDark = document.documentElement.classList.contains('dark');
-      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
-    });
-
-    function switchTab(tabName) {
-      ['erfassen', 'fahrzeuge', 'historie', 'backup'].forEach(name => {
-        document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== tabName);
-      });
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.classList.toggle('active', active);
-        btn.classList.toggle('text-rail-red', active);
-        btn.classList.toggle('bg-rail-red/10', active);
-        btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('text-slate-500', !active);
-        btn.classList.toggle('dark:text-slate-400', !active);
-        btn.classList.toggle('font-medium', !active);
-      });
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // ==================== ERFASSEN: AUTOCOMPLETE & LIVE-STÖRUNGS-VORSCHAU ====================
-    const vehicleInput = document.getElementById('input-vehicle-num');
-    const tzInput = document.getElementById('input-tz-num');
-    const seriesInput = document.getElementById('input-series');
-    const badgeAutoVehicle = document.getElementById('badge-auto-vehicle');
-    const badgeAutoTz = document.getElementById('badge-auto-tz');
-    const autocompleteBox = document.getElementById('vehicle-autocomplete');
-    const livePreviewBox = document.getElementById('live-vehicle-preview');
-    const clearVehicleBtn = document.getElementById('clear-vehicle-input');
-
-    function updateLiveVehiclePreview(rawVeh, rawTz) {
-      const normVeh = normalizeVehicleNumber(rawVeh);
-      const normTz = normalizeTzNumber(rawTz);
-
-      if ((!normVeh || normVeh.length < 3) && !extractTzKey(normTz)) {
-        livePreviewBox.classList.add('hidden');
-        return;
-      }
-
-      const labelParts = [normVeh, normTz].filter(Boolean);
-      const matchingQuirks = appState.quirks.filter(q => doesMatchVehicle(q.vehicleNumber, q.tzNumber, normVeh, normTz));
-      const openQuirks = matchingQuirks.filter(q => !q.resolved);
-      const resolvedCount = matchingQuirks.filter(q => q.resolved).length;
-
-      livePreviewBox.classList.remove('hidden');
-
-      if (openQuirks.length > 0) {
-        livePreviewBox.className = 'rounded-xl border border-amber-500/50 bg-amber-500/10 p-3.5 space-y-2.5';
-        livePreviewBox.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
-              ${openQuirks.length} offene ${openQuirks.length === 1 ? 'Notiz' : 'Notizen'} für ${escapeHTML(labelParts.join(' · '))}
-            </span>
-            <button type="button" onclick="openQuirkModal('${escapeHTML(normVeh)}', null, '${escapeHTML(normTz)}')"
-              class="btn-db text-xs font-bold underline text-amber-700 dark:text-amber-300 shrink-0">+ Hinzufügen</button>
-          </div>
-          <ul class="space-y-1.5">
-            ${openQuirks.map(q => `
-              <li class="text-xs sm:text-sm bg-white/85 dark:bg-slate-900/90 p-2.5 rounded-lg border border-amber-500/20 flex items-start gap-2">
-                <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${q.severity === 'warning' ? 'bg-red-500' : 'bg-amber-400'}"></span>
-                <div class="flex-1 min-w-0">
-                  <p class="font-medium text-slate-900 dark:text-slate-100">${escapeHTML(q.text)}</p>
-                  <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span class="font-semibold">${escapeHTML(q.category)}</span>
-                    ${q.tzNumber ? `<span class="font-mono text-rail-red font-semibold">${escapeHTML(q.tzNumber)}</span>` : ''}
-                  </div>
-                </div>
-              </li>
-            `).join('')}
-          </ul>
-          ${resolvedCount > 0 ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">+ ${resolvedCount} bereits als behoben markiert</p>` : ''}
-        `;
-      } else {
-        livePreviewBox.className = 'rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 flex items-center justify-between gap-2';
-        livePreviewBox.innerHTML = `
-          <span class="text-xs font-medium text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-            <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
-            Keine offenen Störungen für <strong class="font-mono">${escapeHTML(labelParts.join(' · '))}</strong>.
-          </span>
-          <button type="button" onclick="openQuirkModal('${escapeHTML(normVeh)}', null, '${escapeHTML(normTz)}')"
-            class="btn-db text-xs font-bold text-emerald-700 dark:text-emerald-300 underline shrink-0">+ Notiz</button>
-        `;
-      }
-      lucide.createIcons();
-    }
-
-    // Richtung 1: Eingabe in Fahrzeugnummer -> Tz-Nummer & Baureihe ableiten
-    vehicleInput.addEventListener('input', (e) => {
-      syncFromVehicleInput(vehicleInput, tzInput, seriesInput, formSyncState, badgeAutoVehicle, badgeAutoTz);
-      clearVehicleBtn.classList.toggle('hidden', !vehicleInput.value && !tzInput.value);
-      updateLiveVehiclePreview(vehicleInput.value, tzInput.value);
-
-      const q = e.target.value.trim().toLowerCase();
-      const qTzKey = extractTzKey(e.target.value);
-      if (!q) {
-        autocompleteBox.classList.add('hidden');
-        return;
-      }
-
-      const matches = getAllVehiclesSummary().filter(v => {
-        const vNum = (v.vehicleNumber || '').toLowerCase();
-        const vTz = (v.tzNumber || '').toLowerCase();
-        const vTzKey = extractTzKey(v.tzNumber);
-        const vBr = (v.series || '').toLowerCase();
-        return vNum.includes(q) || vTz.includes(q) || vBr.includes(q) || (qTzKey && vTzKey.includes(qTzKey));
-      });
-
-      if (matches.length === 0) {
-        autocompleteBox.classList.add('hidden');
-        return;
-      }
-
-      autocompleteBox.innerHTML = matches.map(v => {
-        const primary = getPrimaryVehicleLabel(v.vehicleNumber, v.tzNumber);
-        const secondaryTz = getSecondaryTzLabel(v.vehicleNumber, v.tzNumber);
-        return `
-          <button type="button"
-            data-num="${escapeHTML(v.vehicleNumber || '')}"
-            data-tz="${escapeHTML(v.tzNumber || '')}"
-            data-series="${escapeHTML(v.series || '')}"
-            class="w-full text-left px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-700/70 flex items-center justify-between gap-2 transition">
-            <div class="min-w-0">
-              <span class="font-mono font-bold text-sm">${escapeHTML(primary)}</span>
-              ${secondaryTz ? `<span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-rail-red/10 text-rail-red ml-1.5">${escapeHTML(secondaryTz)}</span>` : ''}
-              <span class="text-xs text-slate-500 dark:text-slate-400 ml-1.5">${escapeHTML(v.series || '')}</span>
-            </div>
-            ${v.openCount > 0
-              ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 shrink-0">${v.openCount} offen</span>`
-              : `<span class="text-[11px] font-medium text-emerald-500 shrink-0">OK</span>`
-            }
-          </button>
-        `;
-      }).join('');
-      autocompleteBox.classList.remove('hidden');
-    });
-
-    // Richtung 2: Eingabe in Tz-Nummer -> Fahrzeugnummer & Baureihe ableiten
-    tzInput.addEventListener('input', () => {
-      syncFromTzInput(vehicleInput, tzInput, seriesInput, formSyncState, badgeAutoVehicle, badgeAutoTz);
-      clearVehicleBtn.classList.toggle('hidden', !vehicleInput.value && !tzInput.value);
-      updateLiveVehiclePreview(vehicleInput.value, tzInput.value);
-    });
-
-    tzInput.addEventListener('blur', (e) => {
-      if (e.target.value.trim()) {
-        e.target.value = normalizeTzNumber(e.target.value);
-        syncFromTzInput(vehicleInput, tzInput, seriesInput, formSyncState, badgeAutoVehicle, badgeAutoTz);
-        updateLiveVehiclePreview(vehicleInput.value, e.target.value);
-      }
-    });
-
-    autocompleteBox.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-num]');
-      if (!btn) return;
-      vehicleInput.value = btn.dataset.num;
-      tzInput.value = btn.dataset.tz || suggestTzNumber(btn.dataset.num);
-      resetSyncBadges(formSyncState, badgeAutoVehicle, badgeAutoTz);
-      formSyncState.vehicleManual = Boolean(vehicleInput.value);
-      formSyncState.tzManual = Boolean(tzInput.value);
-      seriesInput.value = btn.dataset.series || detectSeriesFromNumber(btn.dataset.num, tzInput.value);
-      clearVehicleBtn.classList.remove('hidden');
-      autocompleteBox.classList.add('hidden');
-      updateLiveVehiclePreview(vehicleInput.value, tzInput.value);
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!vehicleInput.contains(e.target) && !autocompleteBox.contains(e.target)) {
-        autocompleteBox.classList.add('hidden');
-      }
-    });
-
-    clearVehicleBtn.addEventListener('click', () => {
-      vehicleInput.value = '';
-      tzInput.value = '';
-      seriesInput.value = '';
-      resetSyncBadges(formSyncState, badgeAutoVehicle, badgeAutoTz);
-      clearVehicleBtn.classList.add('hidden');
-      autocompleteBox.classList.add('hidden');
-      livePreviewBox.classList.add('hidden');
-      vehicleInput.focus();
-    });
-
-    document.getElementById('toggle-inline-quirk').addEventListener('click', () => {
-      document.getElementById('inline-quirk-fields').classList.toggle('hidden');
-      document.getElementById('inline-quirk-chevron').classList.toggle('rotate-180');
-    });
-
-    document.getElementById('btn-set-now').addEventListener('click', () => {
-      setCurrentDateTime();
-      showToast('Aktuelles Datum & Uhrzeit gesetzt.');
-    });
-
-    // ==================== EINSATZ SPEICHERN ====================
-
-    /* Tastatur-„Weiter“ springt zum nächsten Feld, statt das Formular abzuschicken */
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter') return;
-      const el = e.target;
-      if (el.tagName !== 'INPUT' || ['checkbox','radio','file','button','submit'].includes(el.type)) return;
-      const f = el.closest('#shift-form, #quirk-modal-form');
-      if (!f) return;
-      e.preventDefault();
-      const all = [...f.querySelectorAll('input:not([type=hidden]):not([type=checkbox]), textarea, select')].filter(x => x.offsetParent !== null && !x.disabled);
-      const nx = all[all.indexOf(el) + 1];
-      if (nx) { nx.focus(); if (nx.tagName === 'INPUT') { try { nx.select(); } catch (_) {} } } else { el.blur(); }
-    });
-
-    document.getElementById('shift-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      let vehicleNumber = normalizeVehicleNumber(vehicleInput.value);
-      const rawTz = tzInput.value.trim();
-      let tzNumber = rawTz ? normalizeTzNumber(rawTz) : suggestTzNumber(vehicleNumber);
-
-      if (!vehicleNumber && tzNumber) {
-        vehicleNumber = suggestVehicleFromTz(tzNumber);
-      }
-
-      if (!vehicleNumber && !tzNumber) {
-        showToast('Bitte mindestens Fahrzeugnummer oder Tz-Nummer angeben.', 'error');
-        vehicleInput.focus();
-        return;
-      }
-
-      const series = seriesInput.value.trim() || detectSeriesFromNumber(vehicleNumber, tzNumber) || 'Unbekannte BR';
-      const date = document.getElementById('input-date').value;
-      const time = document.getElementById('input-time').value;
-      const note = document.getElementById('input-duty-note').value.trim();
-      const displayLabel = getPrimaryVehicleLabel(vehicleNumber, tzNumber);
-      const secondaryTz = getSecondaryTzLabel(vehicleNumber, tzNumber);
-
-      appState.shifts.unshift({
-        id: 'sh-' + Date.now(),
-        vehicleNumber,
-        tzNumber,
-        series,
-        date,
-        time,
-        note
-      });
-
-      const quirkText = document.getElementById('inline-quirk-text').value.trim();
-      if (quirkText) {
-        appState.quirks.unshift({
-          id: 'qk-' + (Date.now() + 1),
-          vehicleNumber,
-          tzNumber,
-          series,
-          text: quirkText,
-          category: document.getElementById('inline-quirk-cat').value,
-          severity: document.getElementById('inline-quirk-sev').value,
-          resolved: false,
-          createdAt: date
-        });
-      }
-
-      saveState();
-
-      document.getElementById('input-duty-note').value = '';
-      document.getElementById('inline-quirk-text').value = '';
-      document.getElementById('inline-quirk-fields').classList.add('hidden');
-      document.getElementById('inline-quirk-chevron').classList.remove('rotate-180');
-      vehicleInput.value = vehicleNumber;
-      tzInput.value = tzNumber;
-      setCurrentDateTime();
-      updateLiveVehiclePreview(vehicleNumber, tzNumber);
-
-      const toastSubject = secondaryTz ? `${displayLabel} · ${secondaryTz}` : displayLabel;
-      showToast(quirkText
-        ? `${toastSubject} & Notiz gespeichert!`
-        : `${toastSubject} in Historie gespeichert!`);
-    });
-
-    // ==================== STÖRUNGEN MODAL (ANLEGEN / BEARBEITEN) ====================
-    const modalVehInput = document.getElementById('modal-vehicle-num');
-    const modalTzInput = document.getElementById('modal-tz-num');
-    const modalSerInput = document.getElementById('modal-series');
-    const modalBadgeVeh = document.getElementById('modal-badge-auto-vehicle');
-    const modalBadgeTz = document.getElementById('modal-badge-auto-tz');
-
-    function openQuirkModal(prefillVeh = '', quirkId = null, prefillTz = '') {
-      const modal = document.getElementById('quirk-modal');
-      const titleEl = document.getElementById('modal-title');
-      const idInput = document.getElementById('modal-quirk-id');
-      const txtInput = document.getElementById('modal-quirk-text');
-      const catInput = document.getElementById('modal-quirk-cat');
-      const sevInput = document.getElementById('modal-quirk-sev');
-      const resInput = document.getElementById('modal-quirk-resolved');
-
-      resetSyncBadges(modalSyncState, modalBadgeVeh, modalBadgeTz);
-
-      if (quirkId) {
-        const existing = appState.quirks.find(q => q.id === quirkId);
-        if (!existing) return;
-        titleEl.innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-amber-500"></i> Eigenheit / Störung bearbeiten`;
-        idInput.value = existing.id;
-        modalVehInput.value = existing.vehicleNumber || suggestVehicleFromTz(existing.tzNumber);
-        modalTzInput.value = existing.tzNumber || suggestTzNumber(existing.vehicleNumber);
-        modalSyncState.vehicleManual = Boolean(modalVehInput.value);
-        modalSyncState.tzManual = Boolean(modalTzInput.value);
-        modalSerInput.value = existing.series || detectSeriesFromNumber(modalVehInput.value, modalTzInput.value);
-        txtInput.value = existing.text;
-        catInput.value = existing.category;
-        sevInput.value = existing.severity;
-        resInput.checked = Boolean(existing.resolved);
-      } else {
-        const normVeh = normalizeVehicleNumber(prefillVeh);
-        const normPrefTz = normalizeTzNumber(prefillTz);
-        const known = getAllVehiclesSummary().find(v => doesMatchVehicle(v.vehicleNumber, v.tzNumber, normVeh, normPrefTz));
-        titleEl.innerHTML = `<i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500"></i> Eigenheit / Störung erfassen`;
-        idInput.value = '';
-        modalVehInput.value = normVeh || (known && known.vehicleNumber) || suggestVehicleFromTz(normPrefTz);
-        modalTzInput.value = normPrefTz || (known && known.tzNumber) || suggestTzNumber(modalVehInput.value);
-        modalSyncState.vehicleManual = Boolean(modalVehInput.value);
-        modalSyncState.tzManual = Boolean(modalTzInput.value);
-        modalSerInput.value = detectSeriesFromNumber(modalVehInput.value, modalTzInput.value);
-        txtInput.value = '';
-        catInput.value = 'Eigenheit';
-        sevInput.value = 'info';
-        resInput.checked = false;
-      }
-
-      modal.classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeQuirkModal() {
-      document.getElementById('quirk-modal').classList.add('hidden');
-    }
-
-    modalVehInput.addEventListener('input', () => {
-      syncFromVehicleInput(modalVehInput, modalTzInput, modalSerInput, modalSyncState, modalBadgeVeh, modalBadgeTz);
-    });
-
-    modalTzInput.addEventListener('input', () => {
-      syncFromTzInput(modalVehInput, modalTzInput, modalSerInput, modalSyncState, modalBadgeVeh, modalBadgeTz);
-    });
-
-    modalTzInput.addEventListener('blur', (e) => {
-      if (e.target.value.trim()) {
-        e.target.value = normalizeTzNumber(e.target.value);
-        syncFromTzInput(modalVehInput, modalTzInput, modalSerInput, modalSyncState, modalBadgeVeh, modalBadgeTz);
-      }
-    });
-
-    document.getElementById('quirk-modal-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = document.getElementById('modal-quirk-id').value;
-      let vehicleNumber = normalizeVehicleNumber(modalVehInput.value);
-      const rawTz = modalTzInput.value.trim();
-      let tzNumber = rawTz ? normalizeTzNumber(rawTz) : suggestTzNumber(vehicleNumber);
-
-      if (!vehicleNumber && tzNumber) {
-        vehicleNumber = suggestVehicleFromTz(tzNumber);
-      }
-
-      if (!vehicleNumber && !tzNumber) {
-        showToast('Bitte mindestens Fahrzeugnummer oder Tz-Nummer angeben.', 'error');
-        modalVehInput.focus();
-        return;
-      }
-
-      const series = modalSerInput.value.trim() || detectSeriesFromNumber(vehicleNumber, tzNumber) || 'Unbekannte BR';
-      const text = document.getElementById('modal-quirk-text').value.trim();
-      const category = document.getElementById('modal-quirk-cat').value;
-      const severity = document.getElementById('modal-quirk-sev').value;
-      const resolved = document.getElementById('modal-quirk-resolved').checked;
-
-      if (!text) return;
-
-      const label = getPrimaryVehicleLabel(vehicleNumber, tzNumber);
-      const secTz = getSecondaryTzLabel(vehicleNumber, tzNumber);
-
-      if (id) {
-        const idx = appState.quirks.findIndex(q => q.id === id);
-        if (idx !== -1) {
-          appState.quirks[idx] = { ...appState.quirks[idx], vehicleNumber, tzNumber, series, text, category, severity, resolved };
-          showToast('Notiz aktualisiert.');
-        }
-      } else {
-        appState.quirks.unshift({
-          id: 'qk-' + Date.now(),
-          vehicleNumber,
-          tzNumber,
-          series,
-          text,
-          category,
-          severity,
-          resolved,
-          createdAt: new Date().toISOString().split('T')[0]
-        });
-        showToast(`Notiz für ${secTz ? `${label} · ${secTz}` : label} gespeichert.`);
-      }
-
-      saveState();
-      closeQuirkModal();
-      if (vehicleInput.value || tzInput.value) updateLiveVehiclePreview(vehicleInput.value, tzInput.value);
-    });
-
-    function toggleQuirkResolved(quirkId) {
-      const q = appState.quirks.find(item => item.id === quirkId);
-      if (!q) return;
-      q.resolved = !q.resolved;
-      saveState();
-      if (vehicleInput.value || tzInput.value) updateLiveVehiclePreview(vehicleInput.value, tzInput.value);
-      showToast(q.resolved ? 'Als behoben markiert.' : 'Wieder als offen markiert.');
-    }
-
-    function deleteQuirk(quirkId) {
-      appState.quirks = appState.quirks.filter(q => q.id !== quirkId);
-      saveState();
-      if (vehicleInput.value || tzInput.value) updateLiveVehiclePreview(vehicleInput.value, tzInput.value);
-      showToast('Notiz gelöscht.', 'warning');
-    }
-
-    function deleteShift(shiftId) {
-      appState.shifts = appState.shifts.filter(s => s.id !== shiftId);
-      saveState();
-      showToast('Eintrag aus Historie gelöscht.', 'warning');
-    }
-
-    function selectVehicleForNewShift(vehicleNumber, tzNumber = '') {
-      switchTab('erfassen');
-      const normNum = normalizeVehicleNumber(vehicleNumber);
-      const normTz = normalizeTzNumber(tzNumber);
-      const known = getAllVehiclesSummary().find(v => doesMatchVehicle(v.vehicleNumber, v.tzNumber, normNum, normTz));
-      vehicleInput.value = normNum || (known && known.vehicleNumber) || suggestVehicleFromTz(normTz);
-      tzInput.value = normTz || (known && known.tzNumber) || suggestTzNumber(vehicleInput.value);
-      resetSyncBadges(formSyncState, badgeAutoVehicle, badgeAutoTz);
-      formSyncState.vehicleManual = Boolean(vehicleInput.value);
-      formSyncState.tzManual = Boolean(tzInput.value);
-      seriesInput.value = detectSeriesFromNumber(vehicleInput.value, tzInput.value);
-      clearVehicleBtn.classList.toggle('hidden', !vehicleInput.value && !tzInput.value);
-      setCurrentDateTime();
-      updateLiveVehiclePreview(vehicleInput.value, tzInput.value);
-      document.getElementById('input-duty-note').focus();
-    }
-
-    function jumpToVehicleInDatabase(identifier) {
-      switchTab('fahrzeuge');
-      document.getElementById('vehicle-search').value = identifier;
-      renderVehiclesDatabase();
-      lucide.createIcons();
-    }
-
-    // ==================== RENDER-FUNKTIONEN ====================
-    function renderStats() {
-      const totalShifts = appState.shifts.length;
-      const totalVehicles = getAllVehiclesSummary().length;
-      const openQuirks = appState.quirks.filter(q => !q.resolved).length;
-
-      document.getElementById('header-stats-badge').innerHTML = `
-        <span><strong>${totalShifts}</strong> Fahrten</span>
-        <span class="text-slate-400">•</span>
-        <span><strong>${totalVehicles}</strong> Tfz</span>
-        <span class="text-slate-400">•</span>
-        <span class="text-amber-500 font-bold">${openQuirks} offen</span>
-      `;
-
-      document.getElementById('nav-quirk-dot').classList.toggle('hidden', openQuirks === 0);
-
-      document.getElementById('quick-stats-grid').innerHTML = `
-        <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
-          <div class="text-xl sm:text-2xl font-extrabold font-mono">${totalShifts}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Einsätze</div>
-        </div>
-        <div onclick="switchTab('fahrzeuge')" class="cursor-pointer bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 text-center transition">
-          <div class="text-xl sm:text-2xl font-extrabold font-mono">${totalVehicles}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Fahrzeuge</div>
-        </div>
-        <div onclick="switchTab('fahrzeuge')" class="cursor-pointer bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 text-center transition">
-          <div class="text-xl sm:text-2xl font-extrabold font-mono text-amber-500">${openQuirks}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Offene Störungen</div>
-        </div>
-      `;
-
-      document.getElementById('backup-stats-box').innerHTML = `
-        <div>
-          <div class="text-lg font-extrabold font-mono">${totalShifts}</div>
-          <div class="text-xs text-slate-500">Einsätze</div>
-        </div>
-        <div>
-          <div class="text-lg font-extrabold font-mono">${totalVehicles}</div>
-          <div class="text-xs text-slate-500">Fahrzeuge</div>
-        </div>
-        <div>
-          <div class="text-lg font-extrabold font-mono text-amber-500">${appState.quirks.length}</div>
-          <div class="text-xs text-slate-500">Störungen &amp; Notizen</div>
-        </div>
-      `;
-    }
-
-    function createHistoryCardHTML(shift, allowDelete = false) {
-      const normNum = normalizeVehicleNumber(shift.vehicleNumber);
-      const tzDisplay = normalizeTzNumber(shift.tzNumber) || suggestTzNumber(normNum);
-      const primaryTitle = getPrimaryVehicleLabel(normNum, tzDisplay);
-      const secondaryTz = getSecondaryTzLabel(normNum, tzDisplay);
-      const lookupKey = normNum || tzDisplay;
-      const linkedQuirks = appState.quirks.filter(q => doesMatchVehicle(q.vehicleNumber, q.tzNumber, normNum, tzDisplay));
-      const openLinked = linkedQuirks.filter(q => !q.resolved);
-
-      return `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5 transition hover:border-slate-300 dark:hover:border-slate-700">
-          <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1.5 min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="selectVehicleForNewShift('${escapeHTML(normNum)}', '${escapeHTML(tzDisplay)}')" title="Erneut auf diesem Fahrzeug erfassen"
-                  class="font-mono font-extrabold text-base sm:text-lg text-slate-900 dark:text-white hover:text-rail-red transition">
-                  ${escapeHTML(primaryTitle)}
-                </button>
-                ${secondaryTz ? `
-                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-rail-red/10 text-rail-red border border-rail-red/20">
-                    ${escapeHTML(secondaryTz)}
-                  </span>
-                ` : ''}
-                <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                  ${escapeHTML(shift.series || '')}
-                </span>
-                ${openLinked.length > 0 ? `
-                  <button type="button" onclick="jumpToVehicleInDatabase('${escapeHTML(lookupKey)}')"
-                    class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
-                    <i data-lucide="alert-triangle" class="w-3 h-3"></i>
-                    ${openLinked.length} offen
-                  </button>
-                ` : ''}
-              </div>
-
-              ${shift.note ? `<p class="text-sm font-medium text-slate-700 dark:text-slate-200">${escapeHTML(shift.note)}</p>` : ''}
-
-              <div class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-3">
-                <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatDateGerman(shift.date)}</span>
-                <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${escapeHTML(shift.time)} Uhr</span>
-              </div>
-            </div>
-
-            <div class="flex flex-col items-end gap-1.5 shrink-0">
-              <button type="button" onclick="openQuirkModal('${escapeHTML(normNum)}', null, '${escapeHTML(tzDisplay)}')" title="Eigenheit / Störung erfassen"
-                class="btn-db p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-600 dark:text-slate-300 hover:text-amber-500 transition">
-                <i data-lucide="wrench" class="w-4 h-4"></i>
-              </button>
-              ${allowDelete ? `
-                <button type="button" onclick="deleteShift('${escapeHTML(shift.id)}')" title="Historien-Eintrag löschen"
-                  class="btn-db p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-500 transition">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              ` : ''}
-            </div>
-          </div>
-
-          ${linkedQuirks.length > 0 ? `
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5">
-              ${linkedQuirks.map(q => `
-                <div class="text-xs flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg ${q.resolved
-                  ? 'bg-slate-50 dark:bg-slate-950/50 text-slate-500 line-through'
-                  : 'bg-amber-500/10 text-slate-800 dark:text-slate-200'}">
-                  <span class="truncate"><strong>${escapeHTML(q.category)}:</strong> ${escapeHTML(q.text)}</span>
-                  <span class="text-[10px] font-bold uppercase shrink-0 ${q.resolved ? 'text-emerald-500 no-underline' : 'text-amber-600 dark:text-amber-400'}">
-                    ${q.resolved ? 'Behoben' : 'Offen'}
-                  </span>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function renderRecentShifts() {
-      const container = document.getElementById('recent-shifts-list');
-      const sorted = [...appState.shifts].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)).slice(0, 3);
-      if (sorted.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">Noch keine Einsätze erfasst.</div>`;
-        return;
-      }
-      container.innerHTML = sorted.map(s => createHistoryCardHTML(s, false)).join('');
-    }
-
-    function renderVehiclesDatabase() {
-      const q = document.getElementById('vehicle-search').value.trim().toLowerCase();
-      const qTzKey = extractTzKey(q);
-      const filter = document.getElementById('vehicle-quirk-filter').value;
-      const vehicles = getAllVehiclesSummary();
-
-      const filtered = vehicles.filter(v => {
-        if (filter === 'OPEN_QUIRKS' && v.openCount === 0) return false;
-        if (filter === 'WARNINGS' && !v.hasWarning) return false;
-        if (filter === 'INFO_ONLY' && !v.hasInfo) return false;
-
-        if (!q) return true;
-        const numMatch = v.vehicleNumber.toLowerCase().includes(q);
-        const tzMatch = (v.tzNumber || '').toLowerCase().includes(q) || Boolean(qTzKey && extractTzKey(v.tzNumber).includes(qTzKey));
-        const brMatch = v.series.toLowerCase().includes(q);
-        const quirkMatch = v.quirks.some(item =>
-          item.text.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q) ||
-          (item.tzNumber || '').toLowerCase().includes(q)
-        );
-        return numMatch || tzMatch || brMatch || quirkMatch;
-      });
-
-      const listEl = document.getElementById('vehicles-database-list');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-10 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
-            <i data-lucide="train" class="w-8 h-8 text-slate-400 mx-auto"></i>
-            <p class="text-sm font-medium text-slate-500">Keine Fahrzeuge für den aktuellen Filter gefunden.</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(v => {
-        const tzDisp = normalizeTzNumber(v.tzNumber) || suggestTzNumber(v.vehicleNumber);
-        const primaryTitle = getPrimaryVehicleLabel(v.vehicleNumber, tzDisp);
-        const secondaryTz = getSecondaryTzLabel(v.vehicleNumber, tzDisp);
-        const lastInfo = v.lastShiftDate
-          ? `Letzte Bedienung: ${formatDateGerman(v.lastShiftDate)} · ${escapeHTML(v.lastShiftTime)} Uhr`
-          : 'Bisher nur in Störungsliste erfasst';
-
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-mono font-extrabold text-lg text-slate-900 dark:text-white">${escapeHTML(primaryTitle)}</span>
-                  ${secondaryTz ? `
-                    <span class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-rail-red/10 text-rail-red border border-rail-red/25">
-                      ${escapeHTML(secondaryTz)}
-                    </span>
-                  ` : ''}
-                  <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    ${escapeHTML(v.series || '')}
-                  </span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  ${v.shiftCount} ${v.shiftCount === 1 ? 'Einsatz' : 'Einsätze'} · ${lastInfo} · <strong class="${v.openCount > 0 ? 'text-amber-500' : ''}">${v.openCount} offen</strong>
-                </p>
-                ${v.lastNote ? `<p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Zuletzt: ${escapeHTML(v.lastNote)}</p>` : ''}
-              </div>
-
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="selectVehicleForNewShift('${escapeHTML(v.vehicleNumber || '')}', '${escapeHTML(tzDisp)}')"
-                  class="btn-db px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
-                  + Fahrt
-                </button>
-                <button type="button" onclick="openQuirkModal('${escapeHTML(v.vehicleNumber || '')}', null, '${escapeHTML(tzDisp)}')"
-                  class="btn-db px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-bold transition">
-                  + Notiz
-                </button>
-              </div>
-            </div>
-
-            ${v.quirks.length === 0 ? `
-              <p class="text-xs text-slate-400 italic">Keine Eigenheiten oder Störungen für dieses Fahrzeug hinterlegt.</p>
-            ` : `
-              <div class="space-y-2">
-                ${v.quirks.map(q => `
-                  <div class="p-3 rounded-xl border transition ${q.resolved
-                    ? 'bg-slate-50/70 dark:bg-slate-950/40 border-slate-200/70 dark:border-slate-800/70 opacity-65'
-                    : q.severity === 'warning'
-                    ? 'bg-red-500/5 dark:bg-red-950/20 border-red-500/30'
-                    : 'bg-amber-500/5 dark:bg-amber-950/15 border-amber-500/30'}">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="space-y-1 flex-1 min-w-0">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          ${q.resolved
-                            ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">Behoben</span>`
-                            : q.severity === 'warning'
-                            ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-500/20 text-red-600 dark:text-red-400">Störung</span>`
-                            : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">Eigenheit</span>`
-                          }
-                          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escapeHTML(q.category)}</span>
-                          ${q.tzNumber ? `<span class="font-mono text-[11px] text-rail-red font-semibold">${escapeHTML(q.tzNumber)}</span>` : ''}
-                        </div>
-                        <p class="text-sm font-medium ${q.resolved ? 'line-through text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHTML(q.text)}</p>
-                      </div>
-
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="toggleQuirkResolved('${escapeHTML(q.id)}')" title="${q.resolved ? 'Wieder öffnen' : 'Als behoben markieren'}"
-                          class="btn-db p-1.5 rounded-lg hover:bg-emerald-500/20 ${q.resolved ? 'text-emerald-500' : 'text-slate-400 hover:text-emerald-500'} transition">
-                          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        </button>
-                        <button type="button" onclick="openQuirkModal('', '${escapeHTML(q.id)}')" title="Bearbeiten"
-                          class="btn-db p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition">
-                          <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
-                        <button type="button" onclick="deleteQuirk('${escapeHTML(q.id)}')" title="Löschen"
-                          class="btn-db p-1.5 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-500 transition">
-                          <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderHistory() {
-      const q = document.getElementById('history-search').value.trim().toLowerCase();
-      const qTzKey = extractTzKey(q);
-      const seriesFilter = document.getElementById('history-series-filter').value;
-
-      const seriesSet = new Set(appState.shifts.map(s => s.series).filter(Boolean));
-      const selectEl = document.getElementById('history-series-filter');
-      const prevFilter = selectEl.value;
-      selectEl.innerHTML = `<option value="ALL">Alle Baureihen</option>` +
-        Array.from(seriesSet).sort().map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
-      if (Array.from(seriesSet).includes(prevFilter)) selectEl.value = prevFilter;
-
-      const sorted = [...appState.shifts].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-
-      const filtered = sorted.filter(s => {
-        if (seriesFilter !== 'ALL' && s.series !== seriesFilter) return false;
-        if (!q) return true;
-
-        const numStr = normalizeVehicleNumber(s.vehicleNumber).toLowerCase();
-        const tzStr = (s.tzNumber || '').toLowerCase();
-        const tzKey = extractTzKey(s.tzNumber);
-        const brStr = (s.series || '').toLowerCase();
-        const noteStr = (s.note || '').toLowerCase();
-        const quirksBlob = appState.quirks
-          .filter(item => doesMatchVehicle(item.vehicleNumber, item.tzNumber, s.vehicleNumber, s.tzNumber))
-          .map(item => `${item.text} ${item.category} ${item.tzNumber || ''}`.toLowerCase())
-          .join(' ');
-
-        return numStr.includes(q) ||
-          tzStr.includes(q) ||
-          Boolean(qTzKey && tzKey.includes(qTzKey)) ||
-          brStr.includes(q) ||
-          noteStr.includes(q) ||
-          quirksBlob.includes(q);
-      });
-
-      document.getElementById('history-count-badge').textContent = `${filtered.length} ${filtered.length === 1 ? 'Eintrag' : 'Einträge'}`;
-      const listEl = document.getElementById('full-history-list');
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-10 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
-            <i data-lucide="search-x" class="w-8 h-8 text-slate-400 mx-auto"></i>
-            <p class="text-sm font-medium text-slate-500">Keine passenden Historien-Einträge gefunden.</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(s => createHistoryCardHTML(s, true)).join('');
-    }
-
-    function renderAll() {
-      renderStats();
-      renderRecentShifts();
-      renderVehiclesDatabase();
-      renderHistory();
-      lucide.createIcons();
-    }
-
-    // ==================== FILTER & BACKUP AKTIONEN ====================
-    document.getElementById('vehicle-search').addEventListener('input', () => { renderVehiclesDatabase(); lucide.createIcons(); });
-    document.getElementById('vehicle-quirk-filter').addEventListener('change', () => { renderVehiclesDatabase(); lucide.createIcons(); });
-    document.getElementById('history-search').addEventListener('input', () => { renderHistory(); lucide.createIcons(); });
-    document.getElementById('history-series-filter').addEventListener('change', () => { renderHistory(); lucide.createIcons(); });
-
-    document.getElementById('btn-export-json').addEventListener('click', () => {
-      const payload = {
-        app: 'Tf-Fahrzeugbuch',
-        version: BACKUP_VERSION,
-        exportedAt: new Date().toISOString(),
-        data: appState
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const stamp = new Date().toISOString().split('T')[0];
-      a.href = url;
-      a.download = `tf-fahrzeugbuch-${stamp}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('JSON-Backup heruntergeladen.');
-    });
-
-    function applyImportedJsonString(jsonStr) {
-      try {
-        const parsed = JSON.parse(jsonStr);
-        const clean = sanitizeDataset(parsed);
-        const mode = document.querySelector('input[name="import-mode"]:checked')?.value || 'merge';
-
-        if (mode === 'replace') {
-          appState = clean;
-        } else {
-          const existingShiftIds = new Set(appState.shifts.map(s => s.id));
-          const existingQuirkIds = new Set(appState.quirks.map(q => q.id));
-
-          clean.shifts.forEach(s => {
-            const id = existingShiftIds.has(s.id) ? `${s.id}-imp-${Math.random().toString(36).slice(2, 6)}` : s.id;
-            appState.shifts.push({ ...s, id });
-          });
-
-          clean.quirks.forEach(q => {
-            const id = existingQuirkIds.has(q.id) ? `${q.id}-imp-${Math.random().toString(36).slice(2, 6)}` : q.id;
-            appState.quirks.push({ ...q, id });
-          });
-        }
-
-        saveState();
-        showToast(`Import (${mode === 'replace' ? 'Ersetzen' : 'Merge'}) erfolgreich: ${appState.shifts.length} Fahrten, ${appState.quirks.length} Notizen.`);
-      } catch (err) {
-        console.error(err);
-        showToast(`Import fehlgeschlagen: ${err.message}`, 'error');
-      }
-    }
-
-    document.getElementById('input-import-json-file').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const text = String(ev.target.result || '');
-        document.getElementById('import-json-textarea').value = text;
-        applyImportedJsonString(text);
-        e.target.value = '';
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('btn-import-json-text').addEventListener('click', () => {
-      const raw = document.getElementById('import-json-textarea').value.trim();
-      if (!raw) {
-        showToast('Bitte zuerst JSON-Text einfügen oder eine Datei wählen.', 'warning');
-        return;
-      }
-      applyImportedJsonString(raw);
-    });
-
-    document.getElementById('btn-load-demo').addEventListener('click', () => {
-      appState = getDemoData();
-      saveState();
-      showToast('Beispieldaten geladen.');
-    });
-
-    document.getElementById('btn-clear-all').addEventListener('click', () => {
-      document.getElementById('delete-confirm-box').classList.remove('hidden');
-    });
-
-    document.getElementById('btn-cancel-wipe').addEventListener('click', () => {
-      document.getElementById('delete-confirm-box').classList.add('hidden');
-    });
-
-    document.getElementById('btn-confirm-wipe').addEventListener('click', () => {
-      appState = { shifts: [], quirks: [] };
-      localStorage.setItem(STORAGE_KEY_INIT, 'true');
-      saveState();
-      document.getElementById('delete-confirm-box').classList.add('hidden');
-      livePreviewBox.classList.add('hidden');
-      showToast('Alle Daten wurden gelöscht.', 'warning');
-    });
-
-    // ==================== START ====================
-    // ==================== PWA: MANIFEST, SVG-ICON, SERVICE WORKER & INSTALL ====================
-    let deferredInstallPrompt = null;
-
-    function buildPwaSvgIconDataUrl() {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-          <defs>
-            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0f172a"/>
-              <stop offset="100%" stop-color="#1e293b"/>
-            </linearGradient>
-          </defs>
-          <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-          <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#EC0016" stroke-width="10" stroke-opacity="0.65"/>
-          <!-- Triebzug-Front Silhouette -->
-          <path d="M148 118 C148 92 176 76 256 76 C336 76 364 92 364 118 L382 286 C384 314 364 338 334 338 L178 338 C148 338 128 314 130 286 Z" fill="#f8fafc"/>
-          <!-- Zierstreifen Verkehrsrot -->
-          <path d="M132 254 L380 254 L382 284 L130 284 Z" fill="#EC0016"/>
-          <!-- Frontscheibe Führerstand -->
-          <path d="M172 132 C172 118 192 110 256 110 C320 110 340 118 340 132 L348 202 L164 202 Z" fill="#0f172a"/>
-          <!-- Spitzenlichter -->
-          <circle cx="174" cy="306" r="14" fill="#fbbf24"/>
-          <circle cx="338" cy="306" r="14" fill="#fbbf24"/>
-          <circle cx="256" cy="94" r="9" fill="#fbbf24"/>
-          <!-- Schienen -->
-          <line x1="168" y1="354" x2="122" y2="432" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/>
-          <line x1="344" y1="354" x2="390" y2="432" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/>
-          <!-- Tz-Badge unten rechts -->
-          <rect x="292" y="362" width="164" height="84" rx="24" fill="#EC0016" stroke="#0f172a" stroke-width="8"/>
-          <text x="374" y="418" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="46" fill="#ffffff">Tz</text>
-        </svg>
-      `.trim();
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
-
-    function initDynamicPwaManifest() { /* Manifest liegt jetzt als echte Datei vor (manifest.webmanifest) */ }
-
-    async function registerEmbeddedServiceWorker() {
-      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-      if (!isHttp || !('serviceWorker' in navigator)) {
-        return { supported: false, reason: window.location.protocol === 'file:' ? 'file' : 'unsupported' };
-      }
-      try {
-        await navigator.serviceWorker.register('sw.js');
-        return { supported: true, reason: 'registered' };
-      } catch (err) {
-        console.info('Service-Worker-Registrierung fehlgeschlagen:', err.message);
-        return { supported: false, reason: 'register_failed' };
-      }
-    }
-
-    function isAppRunningStandalone() {
-      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    }
-
-    function updatePwaInstallUI() {
-      const badgeEl = document.getElementById('pwa-status-badge');
-      const descEl = document.getElementById('pwa-status-description');
-      const installBtn = document.getElementById('btn-pwa-install');
-      const bannerEl = document.getElementById('pwa-install-banner');
-      if (!badgeEl || !descEl || !installBtn) return;
-
-      const standalone = isAppRunningStandalone();
-      const isFileProtocol = window.location.protocol === 'file:';
-
-      if (standalone) {
-        badgeEl.textContent = 'Installiert (Vollbild)';
-        badgeEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0';
-        descEl.textContent = 'Die App läuft bereits im eigenständigen Vollbildmodus auf deinem Smartphone. Alle Fahrzeugdaten sind offline im lokalen Speicher gesichert.';
-        installBtn.disabled = true;
-        installBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Bereits als App installiert</span>`;
-        if (bannerEl) bannerEl.classList.add('hidden');
-      } else if (deferredInstallPrompt) {
-        badgeEl.textContent = 'Bereit zur Installation';
-        badgeEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0';
-        descEl.textContent = 'Dein Browser unterstützt die direkte Ein-Klick-Installation als Progressive Web App inklusive Startbildschirm-Icon und Vollbildmodus.';
-        installBtn.disabled = false;
-        installBtn.innerHTML = `<i data-lucide="download-cloud" class="w-4 h-4"></i><span>Jetzt als App installieren</span>`;
-      } else if (isFileProtocol) {
-        badgeEl.textContent = 'Lokale Datei (file://)';
-        badgeEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0';
-        descEl.textContent = 'Du hast die Datei lokal geöffnet. Nutze im Browser-Menü „Zum Startbildschirm hinzufügen“, um ein App-Icon auf deinem Homescreen anzulegen – oder hoste die Datei über HTTPS (z. B. Nextcloud) für den direkten Installations-Dialog.';
-        installBtn.disabled = true;
-        installBtn.innerHTML = `<i data-lucide="smartphone" class="w-4 h-4"></i><span>Über Browser-Menü zum Startbildschirm hinzufügen</span>`;
-      } else {
-        badgeEl.textContent = 'Server / HTTPS aktiv';
-        badgeEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 shrink-0';
-        descEl.textContent = 'Die App wird über eine Web-Adresse geladen. Falls der Browser keinen automatischen Installations-Dialog anzeigt, kannst du sie jederzeit über das Browser-Menü zum Startbildschirm hinzufügen.';
-        installBtn.disabled = true;
-        installBtn.innerHTML = `<i data-lucide="smartphone" class="w-4 h-4"></i><span>Über Browser-Menü installieren</span>`;
-      }
-      lucide.createIcons();
-    }
-
-    async function triggerPwaInstallPrompt() {
-      if (!deferredInstallPrompt) {
-        showToast('Bitte im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen.', 'warning');
-        return;
-      }
-      deferredInstallPrompt.prompt();
-      const choiceResult = await deferredInstallPrompt.userChoice;
-      if (choiceResult && choiceResult.outcome === 'accepted') {
-        showToast('Installation gestartet – das App-Icon erscheint auf deinem Startbildschirm!');
-      }
-      deferredInstallPrompt = null;
-      const bannerEl = document.getElementById('pwa-install-banner');
-      if (bannerEl) bannerEl.classList.add('hidden');
-      updatePwaInstallUI();
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const bannerEl = document.getElementById('pwa-install-banner');
-      if (bannerEl && !isAppRunningStandalone()) {
-        bannerEl.classList.remove('hidden');
-      }
-      updatePwaInstallUI();
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      const bannerEl = document.getElementById('pwa-install-banner');
-      if (bannerEl) bannerEl.classList.add('hidden');
-      updatePwaInstallUI();
-      showToast('Tf-Fahrzeugbuch erfolgreich als App installiert!');
-    });
-
-    document.getElementById('btn-pwa-install').addEventListener('click', triggerPwaInstallPrompt);
-    document.getElementById('btn-banner-install').addEventListener('click', triggerPwaInstallPrompt);
-    document.getElementById('btn-banner-dismiss').addEventListener('click', () => {
-      document.getElementById('pwa-install-banner').classList.add('hidden');
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      initDynamicPwaManifest();
-      registerEmbeddedServiceWorker();
-      setCurrentDateTime();
-      loadState();
-      renderAll();
-      updatePwaInstallUI();
-    });
-  </script>
+/* ---- Fahrzeugnummer / Tz / Baureihe: gegenseitige Ergänzung wie im Tf-Fahrzeugbuch ---- */
+let sy={vm:0,tm:0,va:0,ta:0},acList=[];
+const bd=(id,on)=>{const el=$('#'+id);if(el)el.classList.toggle('hidden',!on)};
+const clrBtn=()=>{const c=$('#clr');if(c)c.classList.toggle('hidden',!$('#in-veh').value&&!$('#in-tz').value)};
+function applyTz(v){d.tz=v;['ab','um','vo'].forEach(b=>{if(!d[b].m){d[b].tz=v;const el=document.querySelector(`[data-k="${b}.tz"]`);if(el)el.value=v}})}
+function known(){const m=new Map();db.forEach(e=>{const v=e.veh?normalizeVehicleNumber(e.veh):'',k=v||(e.tz?'TZ'+e.tz:'');if(k&&!m.has(k))m.set(k,{veh:v,tz:e.tz||'',br:e.br||''})});return [...m.values()]}
+function fromVeh(){const el=$('#in-veh'),tzEl=$('#in-tz'),brEl=$('#in-br'),raw=el.value.trim();d.veh=raw;
+  if(!raw){sy.vm=0;sy.va=0;bd('b-veh',0);if(!sy.tm||sy.ta){tzEl.value='';sy.tm=0;sy.ta=0;bd('b-tz',0);applyTz('')}clrBtn();return}
+  sy.vm=1;sy.va=0;bd('b-veh',0);const nv=normalizeVehicleNumber(raw);
+  if(!sy.tm||sy.ta||!tzEl.value.trim()){
+    const kn=known().find(x=>x.veh&&x.veh===nv&&x.tz),tz=kn?'Tz '+kn.tz:suggestTzNumber(nv);
+    if(tz){tzEl.value=tz;sy.ta=1;sy.tm=0;bd('b-tz',1);applyTz(extractTzKey(tz).toUpperCase())}
+    else if(sy.ta){tzEl.value='';sy.ta=0;bd('b-tz',0);applyTz('')}}
+  const s=detectSeriesFromNumber(nv,tzEl.value);if(s){brEl.value=s;d.br=s}clrBtn()}
+function fromTz(){const el=$('#in-tz'),vEl=$('#in-veh'),brEl=$('#in-br'),raw=el.value.trim();
+  if(!raw){sy.tm=0;sy.ta=0;bd('b-tz',0);applyTz('');if(!sy.vm||sy.va){vEl.value='';d.veh='';sy.vm=0;sy.va=0;bd('b-veh',0)}clrBtn();return}
+  sy.tm=1;sy.ta=0;bd('b-tz',0);const key=extractTzKey(raw).toUpperCase();applyTz(key);
+  if(!sy.vm||sy.va||!vEl.value.trim()){
+    const kn=known().find(x=>x.tz&&x.tz===key&&x.veh),v=kn?kn.veh:suggestVehicleFromTz(raw);
+    if(v){vEl.value=v;d.veh=v;sy.va=1;sy.vm=0;bd('b-veh',1)}
+    else if(sy.va){vEl.value='';d.veh='';sy.va=0;bd('b-veh',0)}}
+  const s=detectSeriesFromNumber(vEl.value,raw);if(s){brEl.value=s;d.br=s}clrBtn()}
+function showAc(){const box=$('#ac'),q=$('#in-veh').value.trim().toLowerCase(),qk=extractTzKey($('#in-veh').value);
+  if(!q){box.classList.add('hidden');return}
+  acList=known().filter(v=>(v.veh||'').toLowerCase().includes(q)||('tz '+v.tz).toLowerCase().includes(q)||(v.br||'').toLowerCase().includes(q)||(qk&&(v.tz||'').toLowerCase().includes(qk))).slice(0,8);
+  if(!acList.length){box.classList.add('hidden');return}
+  box.innerHTML=acList.map((v,i)=>`<button type="button" data-ac="${i}"><b>${esc(v.veh||'–')}</b>${v.tz?`<i>Tz ${esc(v.tz)}</i>`:''}<small>${esc(v.br||'')}</small></button>`).join('');box.classList.remove('hidden')}
+function pickAc(i){const v=acList[i];if(!v)return;d.veh=v.veh;d.br=v.br;sy={vm:1,tm:1,va:0,ta:0};
+  $('#in-veh').value=v.veh;$('#in-tz').value=v.tz?'Tz '+v.tz:'';$('#in-br').value=v.br;bd('b-veh',0);bd('b-tz',0);$('#ac').classList.add('hidden');applyTz(v.tz);clrBtn()}
+function vehBlock(){return `<div class="vg">
+<div class="vc1"><div class="lh"><label for="in-veh">Fahrzeugnummer</label><span class="auto ${sy.va?'':'hidden'}" id="b-veh">Auto-ergänzt</span></div>
+<div class="rel"><input id="in-veh" type="text" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off" placeholder="z. B. 407 007" value="${esc(d.veh)}" style="padding-right:40px"><button type="button" class="x ${d.veh||d.tz?'':'hidden'}" id="clr" data-act="clr" aria-label="Eingabe leeren">${IC.x}</button></div>
+<div id="ac" class="ac hidden"></div></div>
+<div><div class="lh"><label for="in-tz">Tz-Nummer</label><span class="auto ${sy.ta?'':'hidden'}" id="b-tz">Auto-ergänzt</span></div>
+<input id="in-tz" type="text" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="next" autocomplete="off" placeholder="z. B. Tz 707" value="${esc(d.tz?'Tz '+d.tz:'')}"></div>
+<div><div class="lh"><label for="in-br">Baureihe (Auto)</label></div>
+<input id="in-br" type="text" inputmode="text" autocorrect="off" spellcheck="false" enterkeyhint="next" autocomplete="off" placeholder="z. B. BR 407 (Velaro D)" value="${esc(d.br)}" style="font-size:15px;font-weight:600"></div></div>
+<p class="hp">${IC.swap}<span>Mindestens <b>Fahrzeugnummer oder Tz-Nummer</b> angeben – beide Felder ergänzen sich automatisch gegenseitig (<span class="mono">407 007 ↔ Tz 707</span>).</span></p>`}
+
+/* ---- Formular ---- */
+const inp=(lab,k,t,ph,len)=>`<label class="f"><span>${lab}</span><input data-k="${k}" data-t="${t}" value="${esc(get(d,k))}" placeholder="${ph||''}" autocomplete="off" autocorrect="off" enterkeyhint="next" ${len?`maxlength="${len}"`:''} ${t=='n'?'inputmode="numeric" pattern="[0-9]*"':'inputmode="text" autocapitalize="characters" spellcheck="false"'}></label>`;
+const typ=b=>`<div class="seg">${['FGM','FF'].map(v=>`<button class="chip ${d[b].typ==v?'on':''}" data-typ="${b}" data-v="${v}">${d[b].typ==v?'☑':'☐'} ${v}</button>`).join('')}</div>`;
+const head=(b,x='')=>`<h3 style="color:var(--c)">${NAME[b]}${x}</h3>`;
+const wrap=(b,h)=>d.on[b]?`<div class="card blk" style="--c:${COL[b]}">${h}</div>`:'';
+const zeit=(lab,k)=>`<label class="f"><span>${lab}</span><input type="time" data-k="${k}" data-t="d" value="${esc(get(d,k))}"></label>`;
+function fahrtHtml(p,lab){return inp(lab,p+'.zug','n','Zugnummer',6)+`<div class="g2">${inp('Strecke von',p+'.von','c','ABC',8)}${inp('nach',p+'.nach','c','XYZ',8)}</div>`}
+function render(){
+  const z=d.zu;
+  $('#form').innerHTML=`<div class="card"><div class="ch"><h2>${IC.train}Auftrag erfassen</h2><span class="bdg">Schnellerfassung</span></div>${vehBlock()}<div class="g2"><label class="f" style="grid-column:1/-1"><span>Datum / Uhrzeit</span><input type="datetime-local" data-k="dt" data-t="d" value="${esc(d.dt)}"></label></div>
+  <div class="chips">${Object.keys(NAME).map(b=>`<button class="chip ${d.on[b]?'on':''}" style="--c:${COL[b]};--t:${COLT[b]||'#fff'}" data-on="${b}">${NAME[b]}</button>`).join('')}</div>
+  <div class="mu" style="margin:0">Blöcke frei kombinierbar, die Tz wird überall übernommen.</div></div>`
+  +wrap('vo',head('vo')+inp('Für Zugnummer','vo.zug','n','',6)+inp('Tz-Nummer','vo.tz','n','',12)+inp('Gleis','vo.g','n','',3)+typ('vo'))
+  +wrap('ab',head('ab')+inp('Aus Zugnummer','ab.zug','n','',6)+inp('Tz-Nummer','ab.tz','n','',12)+inp('nach Gleis','ab.gn','n','',3)+zeit('Weckzeit','ab.weck'))
+  +wrap('um',head('um')+inp('Für Zugnummer','um.zug','n','',6)+inp('Tz-Nummer','um.tz','n','',12)+`<div class="g2">${inp('von Gleis','um.gv','n','',3)}${inp('nach Gleis','um.gn','n','',3)}</div>`+zeit('Weckzeit','um.weck')+typ('um'))
+  +wrap('zu',head('zu')+fahrtHtml('zu','Zugnummer Zugfahrt')
+    +(z.rueck?`<div class="rueck"><h3 style="margin:0 0 8px;color:var(--c)">⇄ Rückfahrt</h3>${fahrtHtml('zu.rueck','Zugnummer Rückfahrt')}<div class="row"><button class="mini" data-act="unrueck">Rückfahrt entfernen</button></div></div>`
+      :`<button class="btn a" data-act="rueck">⇄ Rückfahrt hinzufügen</button>`))
+  +`<div class="card"><label class="f" style="margin:0"><span>Notiz (optional)</span><textarea data-k="note" data-t="x" placeholder="z. B. Besonderheit, Weisung …">${esc(d.note)}</textarea></label></div>
+  <button class="btn" data-act="save">${IC.chk}${editing?'Änderung speichern':'Auftrag speichern'}</button>
+  <button class="btn s" data-act="next">Speichern + Folgeauftrag (gleicher Tz)</button>
+  ${editing?'<button class="btn s" data-act="cancel">Abbrechen</button>':''}`;}
+
+/* ---- Liste ---- */
+function lines(e){const o=[],w=f=>f.weck?` · <span class="wk">Weck ${fmtW(f.weck)}</span>`:'',s=f=>`${esc(f.von||'?')} → ${esc(f.nach||'?')}`;
+  if(e.on.ab)o.push(['ab',`<b>Abdienst</b> aus ${esc(e.ab.zug||'–')} → Gl ${esc(e.ab.gn||'–')}${w(e.ab)}`]);
+  if(e.on.um)o.push(['um',`<b>Umstellen</b> für ${esc(e.um.zug||'–')} · Gl ${esc(e.um.gv||'–')} → ${esc(e.um.gn||'–')} ${e.um.typ?`· ${e.um.typ}`:''}${w(e.um)}`]);
+  if(e.on.zu){o.push(['zu',`<b>Zugfahrt</b> Zug ${esc(e.zu.zug||'–')}: ${s(e.zu)}`]);
+    if(e.zu.rueck)o.push(['zu',`<b>Rückfahrt</b> Zug ${esc(e.zu.rueck.zug||'–')}: ${s(e.zu.rueck)}`])}
+  if(e.on.vo)o.push(['vo',`<b>Vordienst</b> für ${esc(e.vo.zug||'–')} · Gl ${esc(e.vo.g||'–')} ${e.vo.typ?`· ${e.vo.typ}`:''}`]);
+  const ord=['vo','ab','um','zu'];return o.sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0]))}
+const plain=e=>`${[e.veh,e.tz&&'Tz '+e.tz].filter(Boolean).join(' · ')||'–'} (${fmtD(e.dt)})\n`+lines(e).map(l=>'• '+l[1].replace(/<[^>]+>/g,'').replace(/&gt;/g,'>').replace(/&amp;/g,'&')).join('\n')+(e.note?'\n'+e.note:'');
+function list(){stats();const q=$('#q').value,r=db.filter(e=>!q||(e.tz||'').includes(q)||(e.veh||'').replace(/\D/g,'').includes(q));
+  $('#list').innerHTML=r.length?r.map(e=>`<div class="card"><div class="hd"><span>${esc(e.veh||'')}${e.veh&&e.tz?' · ':''}${e.tz?'Tz '+esc(e.tz):(e.veh?'':'–')}</span><small>${fmtD(e.dt)}</small></div>${e.br?`<div class="mu" style="text-align:left;margin:2px 0 0;font-size:12px">${esc(e.br)}</div>`:''}
+  ${lines(e).map(l=>`<div class="ln" style="--c:${COL[l[0]]}">${l[1]}</div>`).join('')||'<div class="mu">Keine Blöcke gewählt</div>'}
+  ${e.note?`<div class="ln" style="--c:var(--bd);color:var(--mu)">${esc(e.note)}</div>`:''}
+  <div class="row"><button class="mini" data-edit="${e.id}">Bearbeiten</button><button class="mini" data-copy="${e.id}">Teilen</button><button class="mini" data-del="${e.id}" style="${delArm==e.id?'background:var(--acd);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ac)':''}">${delArm==e.id?'Sicher?':'Löschen'}</button></div></div>`).join(''):'<div class="mu">Noch keine Aufträge.</div>'}
+
+/* ---- Eingaben ---- */
+document.addEventListener('input',e=>{const el=e.target;if(el.id=='in-veh'){fromVeh();showAc();return}if(el.id=='in-tz'){fromTz();return}if(el.id=='in-br'){d.br=el.value;return}const k=el.dataset.k;if(!k)return;let v=el.value;const t=el.dataset.t;
+  if(t=='n'){v=v.replace(/\D/g,'');if(v!=el.value)el.value=v}
+  else if(t=='c'){v=v.toUpperCase().replace(/[^A-ZÄÖÜ0-9 \-]/g,'');if(v!=el.value)el.value=v}
+  set(d,k,v);
+  if(k=='tz')applyTz(v);
+  else if(/^(ab|um|vo)\.tz$/.test(k))d[k.split('.')[0]].m=!!v});
+document.addEventListener('focusout',e=>{const el=e.target;
+  if(el.id=='in-veh'&&el.value.trim()){el.value=normalizeVehicleNumber(el.value);d.veh=el.value}
+  if(el.id=='in-tz'&&el.value.trim()){el.value=normalizeTzNumber(el.value);applyTz(extractTzKey(el.value).toUpperCase())}});
+document.addEventListener('click',e=>{if(!e.target.closest('.vc1')){const a=$('#ac');a&&a.classList.add('hidden')}const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.tab)tab(D.tab);
+  else if(D.ac!==undefined)pickAc(+D.ac);
+  else if(D.act=='clr'){d.veh=d.tz=d.br='';sy={vm:0,tm:0,va:0,ta:0};applyTz('');render()}
+  else if(D.on){d.on[D.on]=d.on[D.on]?0:1;render()}
+  else if(D.typ){d[D.typ].typ=d[D.typ].typ==D.v?'':D.v;render()}
+  else if(D.act=='rueck'){const z=d.zu;z.rueck={zug:'',von:z.nach,nach:z.von};render();document.querySelector('[data-k="zu.rueck.zug"]').focus()}
+  else if(D.act=='unrueck'){d.zu.rueck=null;render()}
+  else if(D.act=='save'||D.act=='next'){const tz=d.tz,veh=d.veh,br=d.br;
+    if(editing){db=db.map(x=>x.id==editing?d:x)}else db.unshift(d);
+    save();editing=null;d=blank(D.act=='next'?tz:'');if(D.act=='next'){d.veh=veh;d.br=br}sy=D.act=='next'?{vm:+!!veh,tm:+!!tz,va:0,ta:0}:{vm:0,tm:0,va:0,ta:0};render();list();toast('Auftrag gespeichert');scrollTo(0,0)}
+  else if(D.act=='cancel'){editing=null;d=blank();sy={vm:0,tm:0,va:0,ta:0};render()}
+  else if(D.edit){editing=D.edit;d=JSON.parse(JSON.stringify(db.find(x=>x.id==D.edit)));sy={vm:+!!d.veh,tm:+!!d.tz,va:0,ta:0};render();tab('erfassen')}
+  else if(D.copy){const t=plain(db.find(x=>x.id==D.copy));if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard&&navigator.clipboard.writeText(t)}
+  else if(D.del){if(delArm==D.del){db=db.filter(x=>x.id!=D.del);save();delArm=null}else delArm=D.del;list()}});
+$('#q').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');list()});
+
+/* ---- Backup, Beispieldaten, Zurücksetzen (wie im Tf-Fahrzeugbuch) ---- */
+function stats(){const el=$('#bk-stats');if(!el)return;
+  const veh=new Set(db.map(e=>e.tz||e.veh).filter(Boolean)).size,blk=db.reduce((n,e)=>n+Object.values(e.on||{}).filter(Boolean).length,0);
+  el.innerHTML=`<div><b>${db.length}</b><small>Aufträge</small></div><div><b>${veh}</b><small>Fahrzeuge</small></div><div><b style="color:var(--am)">${blk}</b><small>Blöcke</small></div>`}
+function cleanOrders(j){const arr=Array.isArray(j)?j:(j&&j.data&&Array.isArray(j.data.orders)?j.data.orders:(j&&Array.isArray(j.orders)?j.orders:null));
+  if(!arr)throw new Error('Keine Aufträge im JSON gefunden.');
+  return arr.filter(x=>x&&typeof x==='object').map(x=>{const b=blank(x.tz),e={...b,...x,id:String(x.id||b.id+Math.random().toString(36).slice(2,5))};
+    e.on={...b.on,...x.on};['ab','um','vo'].forEach(k=>e[k]={...b[k],...x[k]});e.zu={...b.zu,...x.zu};return e})}
+function applyImport(str){try{const clean=cleanOrders(JSON.parse(str)),mode=(document.querySelector('input[name="import-mode"]:checked')||{}).value||'merge';
+    if(mode==='replace')db=clean;
+    else{const ids=new Set(db.map(x=>x.id));clean.forEach(x=>db.push(ids.has(x.id)?{...x,id:x.id+'-imp-'+Math.random().toString(36).slice(2,6)}:x));db.sort((a,b)=>b.dt>a.dt?1:-1)}
+    save();list();toast(`Import (${mode==='replace'?'Ersetzen':'Merge'}) erfolgreich: ${db.length} Aufträge.`)}
+  catch(err){toast('Import fehlgeschlagen: '+err.message,'error')}}
+const iso=h=>{const t=new Date(Date.now()-h*36e5);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`};
+function demo(){const mk=o=>{const e=blank(o.tz);e.id='demo-'+o.k;e.dt=iso(o.h);e.veh=o.veh;e.br=detectSeriesFromNumber(o.veh,'Tz '+o.tz)||'';e.note=o.note||'';
+    Object.assign(e.on,o.on);['ab','um','vo'].forEach(k=>Object.assign(e[k],o[k]||{}));Object.assign(e.zu,o.zu||{});return e};
+  return [
+    mk({k:1,h:1,veh:'407 007',tz:'707',on:{vo:1},vo:{zug:'598',tz:'707',g:'8',typ:'FGM'},note:'Beispiel Vordienst'}),
+    mk({k:2,h:3,veh:'408 007',tz:'8007',on:{ab:1},ab:{zug:'1021',tz:'8007',gn:'12',weck:'04:45'},note:'Beispiel Abdienst'}),
+    mk({k:3,h:5,veh:'412 005',tz:'9005',on:{um:1},um:{zug:'2107',tz:'9005',gv:'4',gn:'7',typ:'FF',weck:'05:30'},note:'Beispiel Umstellen'}),
+    mk({k:4,h:26,veh:'407 012',tz:'712',on:{zu:1},zu:{zug:'2561',von:'FFAB',nach:'FF',rueck:{zug:'2562',von:'FF',nach:'FFAB'}},note:'Beispiel Zugfahrt mit Rückfahrt'})]}
+$('#bk-exp').onclick=()=>{const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'Tf-Aufträge',version:1,exportedAt:new Date().toISOString(),data:{orders:db}},null,2)],{type:'application/json'}));
+  a.download='tf-auftraege-'+now().slice(0,10)+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('JSON-Backup heruntergeladen.')};
+$('#bk-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{const t=String(ev.target.result||'');$('#imp-ta').value=t;applyImport(t);e.target.value=''};r.readAsText(f)};
+$('#bk-imp').onclick=()=>{const raw=$('#imp-ta').value.trim();if(!raw){toast('Bitte zuerst JSON-Text einfügen oder eine Datei wählen.','warning');return}applyImport(raw)};
+$('#bk-demo').onclick=()=>{db=demo();save();list();toast('Beispieldaten geladen.')};
+$('#bk-clear').onclick=()=>$('#bk-cf').classList.remove('hidden');
+$('#bk-no').onclick=()=>$('#bk-cf').classList.add('hidden');
+$('#bk-yes').onclick=()=>{db=[];save();list();$('#bk-cf').classList.add('hidden');toast('Alle Daten wurden gelöscht.','warning')};
+/* Enter / „Weiter“ auf der Tastatur springt zum nächsten Feld */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const el=e.target;if(el.tagName!=='INPUT'||!el.closest('#form'))return;
+  e.preventDefault();const all=[...document.querySelectorAll('#form input,#form textarea')].filter(x=>x.offsetParent&&x.type!=='hidden');
+  const nx=all[all.indexOf(el)+1];if(nx){nx.focus();try{nx.select()}catch(_){}}else el.blur()});
+const tab=n=>{['erfassen','liste','backup'].forEach(t=>{$('#tab-'+t).classList.toggle('hidden',t!=n);document.querySelector(`[data-tab="${t}"]`).classList.toggle('on',t==n)});scrollTo(0,0)};
+let tt;const toast=(m,k)=>{const t=$('#toast');t.textContent=m;t.style.background=k=='error'?'#dc2626':k=='warning'?'#d97706':'';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+const THEME='tf_fahrzeugbuch_theme_v1',root=document.documentElement;
+if(st.get(THEME)==='light')root.classList.remove('dark');
+$('#theme').onclick=()=>{root.classList.toggle('dark');st.set(THEME,root.classList.contains('dark')?'dark':'light')};
+let deferredInstall=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const banner=on=>$('#pwa-banner').classList.toggle('hidden',!on);
+function upd(){const b=$('#pwa-status-badge'),d2=$('#pwa-status-description'),btn=$('#btn-pwa-install');if(!b)return;
+  const set=(c,t,desc,dis,lab)=>{b.className='pill '+c;b.textContent=t;d2.textContent=desc;btn.disabled=dis;btn.querySelector('span').textContent=lab};
+  if(standalone())set('ok','Installiert (Vollbild)','Die App läuft bereits im eigenständigen Vollbildmodus auf deinem Smartphone. Alle Aufträge sind offline im lokalen Speicher gesichert.',true,'Bereits als App installiert');
+  else if(deferredInstall)set('ok','Bereit zur Installation','Dein Browser unterstützt die direkte Ein-Klick-Installation als Progressive Web App inklusive Startbildschirm-Icon und Vollbildmodus.',false,'Jetzt als App installieren');
+  else if(location.protocol==='file:')set('am','Lokale Datei (file://)','Du hast die Datei lokal geöffnet. Nutze im Browser-Menü „Zum Startbildschirm hinzufügen“, um ein App-Icon auf deinem Homescreen anzulegen – oder hoste die Datei auf einem HTTPS-Server für die volle Offline-Installation.',true,'Über Browser-Menü zum Startbildschirm hinzufügen');
+  else set('sk','Server / HTTPS aktiv','Die App wird über eine Web-Adresse geladen. Falls der Browser keinen automatischen Installations-Dialog anzeigt, kannst du sie jederzeit über das Browser-Menü zum Startbildschirm hinzufügen.',true,'Über Browser-Menü installieren')}
+async function doInstall(){if(!deferredInstall){toast('Bitte im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen.','warning');return}
+  deferredInstall.prompt();const r=await deferredInstall.userChoice;
+  if(r&&r.outcome==='accepted')toast('Installation gestartet – das App-Icon erscheint auf deinem Startbildschirm!');
+  deferredInstall=null;banner(false);upd()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(!standalone())banner(true);upd()});
+addEventListener('appinstalled',()=>{deferredInstall=null;banner(false);upd();toast('Tf-Aufträge erfolgreich als App installiert!')});
+$('#pb-i').onclick=doInstall;$('#pb-x').onclick=()=>banner(false);$('#btn-pwa-install').onclick=doInstall;upd();
+render();list();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
 </body>
 </html>
