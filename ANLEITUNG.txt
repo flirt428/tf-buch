@@ -1,8 +1,17 @@
-Tf-Aufträge als zweite PWA
-Variante A (empfohlen): im bestehenden Repo einen Ordner "auftragsbuch" anlegen
- (Add file -> Upload files, Dateien per Drag&Drop mit Ordnername) und den Inhalt dieses ZIPs
- dort hineinlegen. Adresse dann: https://<name>.github.io/<repo>/auftragsbuch/
-Variante B: eigenes neues öffentliches Repo, Pages wie beim Tf-Buch aktivieren.
-Beide Apps auf derselben github.io-Domain: das Auftragsbuch kann dann die Fahrzeuge
-aus dem Tf-Fahrzeugbuch für den automatischen Abgleich nutzen.
-Neue Version ausliefern: in sw.js VERSION hochzählen.
+Tf-Fahrzeugbuch als PWA – Hochladen und Installieren
+
+1) Auf GitHub ein neues Repository anlegen (z. B. "tf-buch"), öffentlich.
+2) Den INHALT dieses Ordners hochladen (index.html, sw.js, manifest.webmanifest,
+   Ordner icons/, .nojekyll) – nicht den ZIP-Ordner selbst.
+3) Repository -> Settings -> Pages -> Source: "Deploy from a branch",
+   Branch: main, Ordner: / (root) -> Save.
+4) Nach 1-2 Minuten ist die App erreichbar unter:
+   https://<dein-name>.github.io/tf-buch/
+5) Auf dem Android-Smartphone in Chrome öffnen, einmal komplett laden lassen
+   (mit Internet), dann: Menü (drei Punkte) -> "App installieren".
+6) Danach funktioniert die App auch offline.
+
+Hinweise
+- Daten liegen im localStorage dieser URL. Immer von derselben Adresse installieren
+  und die Adresse später nicht ändern, sonst sind die Einträge "weg".
+- Neue Version ausliefern: in sw.js VERSION hochzählen (v1 -> v2).

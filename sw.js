@@ -1,16 +1,36 @@
-// Service Worker – Auftragsbuch (bei Änderungen VERSION hochzählen)
-const VERSION = 'v17';
-const CACHE = 'auftragsbuch-' + VERSION;
-const ASSETS = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png', './icons/favicon-32.png'];
-const FONTS = 'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap';
+// Service Worker – Tf-Fahrzeugbuch
+// Bei Änderungen an der App: VERSION hochzählen, dann holen sich die Geräte die neue Version.
+const VERSION = 'v10';
+const CACHE = 'tf-fahrzeugbuch-' + VERSION;
+
+const LOCAL_ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon-32.png'
+];
+
+// Externe Bibliotheken (werden beim Installieren vorab geholt, damit die App offline läuft)
+const CDN_ASSETS = [
+  'https://cdn.tailwindcss.com',
+  'https://unpkg.com/lucide@latest',
+  'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(ASSETS);
-    try { await cache.put(FONTS, await fetch(new Request(FONTS, { mode: 'no-cors' }))); } catch (e) {}
+    await cache.addAll(LOCAL_ASSETS);
+    await Promise.all(CDN_ASSETS.map(async (url) => {
+      try {
+        const res = await fetch(new Request(url, { mode: 'no-cors' }));
+        await cache.put(url, res);
+      } catch (e) { /* offline beim Installieren: wird später beim ersten Aufruf nachgeholt */ }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -18,14 +38,18 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('auftragsbuch-') && k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith('tf-fahrzeugbuch-') && k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || !/^https?:$/.test(new URL(req.url).protocol)) return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (!/^https?:$/.test(url.protocol)) return;
+
+  // Seitenaufrufe: erst Netz (damit Updates ankommen), sonst Cache
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -39,12 +63,17 @@ self.addEventListener('fetch', (event) => {
     })());
     return;
   }
+
+  // Alles andere (lokale Dateien, CDN, Schriften): Cache zuerst, im Hintergrund aktualisieren
   event.respondWith((async () => {
     const cached = await caches.match(req);
-    const net = fetch(req).then(async (res) => {
-      if (res && (res.ok || res.type === 'opaque')) (await caches.open(CACHE)).put(req, res.clone()).catch(() => {});
+    const network = fetch(req).then(async (res) => {
+      if (res && (res.ok || res.type === 'opaque')) {
+        const cache = await caches.open(CACHE);
+        cache.put(req, res.clone()).catch(() => {});
+      }
       return res;
     }).catch(() => null);
-    return cached || (await net) || Response.error();
+    return cached || (await network) || Response.error();
   })());
 });
