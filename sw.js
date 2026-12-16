@@ -1,6 +1,6 @@
 // Service Worker – Tf-Fahrzeugbuch
 // Bei Änderungen an der App: VERSION hochzählen, dann holen sich die Geräte die neue Version.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = 'tf-fahrzeugbuch-' + VERSION;
 
 const LOCAL_ASSETS = [
@@ -20,6 +20,9 @@ const CDN_ASSETS = [
   'https://unpkg.com/lucide@latest',
   'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap'
 ];
+
+// Nur im eigenen Cache suchen (andere Apps auf derselben Domain haben eigene Caches)
+const own = async (req) => (await caches.open(CACHE)).match(req);
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -58,7 +61,7 @@ self.addEventListener('fetch', (event) => {
         cache.put('./index.html', fresh.clone()).catch(() => {});
         return fresh;
       } catch (e) {
-        return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
+        return (await own('./index.html')) || (await own('./')) || Response.error();
       }
     })());
     return;
@@ -66,7 +69,7 @@ self.addEventListener('fetch', (event) => {
 
   // Alles andere (lokale Dateien, CDN, Schriften): Cache zuerst, im Hintergrund aktualisieren
   event.respondWith((async () => {
-    const cached = await caches.match(req);
+    const cached = await own(req);
     const network = fetch(req).then(async (res) => {
       if (res && (res.ok || res.type === 'opaque')) {
         const cache = await caches.open(CACHE);
