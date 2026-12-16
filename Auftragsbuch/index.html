@@ -204,7 +204,7 @@ const blank=tz=>({id:Date.now().toString(36),dt:now(),veh:'',br:'',tz:tz||'',not
 let d=blank(), editing=null, delArm=null;
 const COL={ab:'#0ea5e9',um:'#f59e0b',zu:'#EC0016',vo:'#10b981'},COLT={um:'#020617'};
 const IC={x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',swap:'<svg viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>',chk:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',train:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg>'};
-const NAME={vo:'Vordienst',ab:'Abdienst',um:'Umstellen',zu:'Zufahrt'};
+const NAME={vo:'Vordienst',ab:'Abdienst',um:'Umstellen',zu:'Zugfahrt'};
 const fmtW=w=>w||'';
 const fmtD=s=>{const t=new Date(s);return isNaN(t)?s:`${pad(t.getDate())}.${pad(t.getMonth()+1)}. ${pad(t.getHours())}:${pad(t.getMinutes())}`};
 const get=(o,k)=>k.split('.').reduce((a,p)=>a&&a[p],o);
@@ -444,7 +444,7 @@ function render(){
   +wrap('vo',head('vo')+inp('Für Zugnummer','vo.zug','n','',6)+inp('Tz-Nummer','vo.tz','n','',12)+inp('Gleis','vo.g','n','',3)+typ('vo'))
   +wrap('ab',head('ab')+inp('Aus Zugnummer','ab.zug','n','',6)+inp('Tz-Nummer','ab.tz','n','',12)+inp('nach Gleis','ab.gn','n','',3)+zeit('Weckzeit','ab.weck'))
   +wrap('um',head('um')+inp('Für Zugnummer','um.zug','n','',6)+inp('Tz-Nummer','um.tz','n','',12)+`<div class="g2">${inp('von Gleis','um.gv','n','',3)}${inp('nach Gleis','um.gn','n','',3)}</div>`+zeit('Weckzeit','um.weck')+typ('um'))
-  +wrap('zu',head('zu')+fahrtHtml('zu','Zugnummer Zufahrt')
+  +wrap('zu',head('zu')+fahrtHtml('zu','Zugnummer Zugfahrt')
     +(z.rueck?`<div class="rueck"><h3 style="margin:0 0 8px;color:var(--c)">⇄ Rückfahrt</h3>${fahrtHtml('zu.rueck','Zugnummer Rückfahrt')}<div class="row"><button class="mini" data-act="unrueck">Rückfahrt entfernen</button></div></div>`
       :`<button class="btn a" data-act="rueck">⇄ Rückfahrt hinzufügen</button>`))
   +`<div class="card"><label class="f" style="margin:0"><span>Notiz (optional)</span><textarea data-k="note" data-t="x" placeholder="z. B. Besonderheit, Weisung …">${esc(d.note)}</textarea></label></div>
@@ -456,7 +456,7 @@ function render(){
 function lines(e){const o=[],w=f=>f.weck?` · <span class="wk">Weck ${fmtW(f.weck)}</span>`:'',s=f=>`${esc(f.von||'?')} → ${esc(f.nach||'?')}`;
   if(e.on.ab)o.push(['ab',`<b>Abdienst</b> aus ${esc(e.ab.zug||'–')} → Gl ${esc(e.ab.gn||'–')}${w(e.ab)}`]);
   if(e.on.um)o.push(['um',`<b>Umstellen</b> für ${esc(e.um.zug||'–')} · Gl ${esc(e.um.gv||'–')} → ${esc(e.um.gn||'–')} ${e.um.typ?`· ${e.um.typ}`:''}${w(e.um)}`]);
-  if(e.on.zu){o.push(['zu',`<b>Zufahrt</b> Zug ${esc(e.zu.zug||'–')}: ${s(e.zu)}`]);
+  if(e.on.zu){o.push(['zu',`<b>Zugfahrt</b> Zug ${esc(e.zu.zug||'–')}: ${s(e.zu)}`]);
     if(e.zu.rueck)o.push(['zu',`<b>Rückfahrt</b> Zug ${esc(e.zu.rueck.zug||'–')}: ${s(e.zu.rueck)}`])}
   if(e.on.vo)o.push(['vo',`<b>Vordienst</b> für ${esc(e.vo.zug||'–')} · Gl ${esc(e.vo.g||'–')} ${e.vo.typ?`· ${e.vo.typ}`:''}`]);
   const ord=['vo','ab','um','zu'];return o.sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0]))}
@@ -514,7 +514,7 @@ function demo(){const mk=o=>{const e=blank(o.tz);e.id='demo-'+o.k;e.dt=iso(o.h);
     mk({k:1,h:1,veh:'407 007',tz:'707',on:{vo:1},vo:{zug:'598',tz:'707',g:'8',typ:'FGM'},note:'Beispiel Vordienst'}),
     mk({k:2,h:3,veh:'408 007',tz:'8007',on:{ab:1},ab:{zug:'1021',tz:'8007',gn:'12',weck:'04:45'},note:'Beispiel Abdienst'}),
     mk({k:3,h:5,veh:'412 005',tz:'9005',on:{um:1},um:{zug:'2107',tz:'9005',gv:'4',gn:'7',typ:'FF',weck:'05:30'},note:'Beispiel Umstellen'}),
-    mk({k:4,h:26,veh:'407 012',tz:'712',on:{zu:1},zu:{zug:'2561',von:'FFAB',nach:'FF',rueck:{zug:'2562',von:'FF',nach:'FFAB'}},note:'Beispiel Zufahrt mit Rückfahrt'})]}
+    mk({k:4,h:26,veh:'407 012',tz:'712',on:{zu:1},zu:{zug:'2561',von:'FFAB',nach:'FF',rueck:{zug:'2562',von:'FF',nach:'FFAB'}},note:'Beispiel Zugfahrt mit Rückfahrt'})]}
 $('#bk-exp').onclick=()=>{const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'Tf-Aufträge',version:1,exportedAt:new Date().toISOString(),data:{orders:db}},null,2)],{type:'application/json'}));
   a.download='tf-auftraege-'+now().slice(0,10)+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('JSON-Backup heruntergeladen.')};
