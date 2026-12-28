@@ -53,7 +53,7 @@ textarea{font:500 15px var(--fn);min-height:48px;resize:vertical}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}.chips .chip{min-width:0;width:100%}
 .chip{flex:1 1 auto;min-width:44%;padding:12px 10px;border-radius:12px;border:1.5px solid rgba(236,0,22,.55);background:transparent;color:var(--tx);font:600 14px var(--fn);text-align:center;transition:transform .1s}
 .chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.seg{display:flex;gap:8px;margin-bottom:4px}.seg .chip{min-width:0;flex:1}
+.seg{display:flex;gap:8px;margin-bottom:12px}.seg .chip{min-width:0;flex:1}
 .seg .chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
 button{font:inherit;cursor:pointer}
 .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;font-size:16px;margin-top:8px;box-shadow:0 10px 15px -3px rgba(220,38,38,.25);transition:transform .1s,background .15s}
@@ -442,8 +442,8 @@ function render(){
   <div class="chips">${Object.keys(NAME).map(b=>`<button class="chip ${d.on[b]?'on':''}" style="--c:${COL[b]};--t:${COLT[b]||'#fff'}" data-on="${b}">${NAME[b]}</button>`).join('')}</div>
   <div class="mu" style="margin:0">Blöcke frei kombinierbar, die Tz wird überall übernommen.</div></div>`
   +wrap('vo',head('vo')+inp('Für Zugnummer','vo.zug','n','',6)+inp('Tz-Nummer','vo.tz','n','',12)+inp('Gleis','vo.g','n','',3)+typ('vo'))
-  +wrap('ab',head('ab')+inp('Aus Zugnummer','ab.zug','n','',6)+inp('Tz-Nummer','ab.tz','n','',12)+inp('nach Gleis','ab.gn','n','',3)+zeit('Weckzeit','ab.weck')+typ('ab'))
-  +wrap('um',head('um')+inp('Für Zugnummer','um.zug','n','',6)+inp('Tz-Nummer','um.tz','n','',12)+`<div class="g2">${inp('von Gleis','um.gv','n','',3)}${inp('nach Gleis','um.gn','n','',3)}</div>`+zeit('Weckzeit','um.weck')+typ('um'))
+  +wrap('ab',head('ab')+inp('Aus Zugnummer','ab.zug','n','',6)+inp('Tz-Nummer','ab.tz','n','',12)+inp('nach Gleis','ab.gn','n','',3)+typ('ab')+zeit('Weckzeit','ab.weck'))
+  +wrap('um',head('um')+inp('Für Zugnummer','um.zug','n','',6)+inp('Tz-Nummer','um.tz','n','',12)+`<div class="g2">${inp('von Gleis','um.gv','n','',3)}${inp('nach Gleis','um.gn','n','',3)}</div>`+typ('um')+zeit('Weckzeit','um.weck'))
   +wrap('zu',head('zu')+fahrtHtml('zu','Zugnummer Zugfahrt')
     +(z.rueck?`<div class="rueck"><h3 style="margin:0 0 8px;color:var(--c)">⇄ Rückfahrt</h3>${fahrtHtml('zu.rueck','Zugnummer Rückfahrt')}<div class="row"><button class="mini" data-act="unrueck">Rückfahrt entfernen</button></div></div>`
       :`<button class="btn a" data-act="rueck">⇄ Rückfahrt hinzufügen</button>`))
