@@ -440,7 +440,7 @@ const zeit=(lab,k)=>`<label class="f"><span>${lab}</span><input type="time" data
 function fahrtHtml(p,lab){return inp(lab,p+'.zug','n','Zugnummer',6)+`<div class="g2">${inp('Strecke von',p+'.von','c','ABC',8)}${inp('nach',p+'.nach','c','XYZ',8)}</div>`}
 function render(){
   const z=d.zu;
-  $('#form').innerHTML=`<div class="card"><div class="ch"><h2>${IC.train}Auftrag erfassen</h2><span class="bdg">Schnellerfassung</span></div>${vehBlock()}${inp('Zugnummer','zug','n','z. B. 598',6)}<div class="g2"><label class="f" style="grid-column:1/-1"><span>Datum / Uhrzeit</span><input type="datetime-local" data-k="dt" data-t="d" value="${esc(d.dt)}"></label></div>
+  $('#form').innerHTML=`<div class="card"><div class="ch"><h2>${IC.train}Auftrag erfassen</h2><span class="bdg">Schnellerfassung</span></div>${inp('Zugnummer','zug','n','z. B. 598',6)}${vehBlock()}<div class="g2"><label class="f" style="grid-column:1/-1"><span>Datum / Uhrzeit</span><input type="datetime-local" data-k="dt" data-t="d" value="${esc(d.dt)}"></label></div>
   <div class="chips">${Object.keys(NAME).map(b=>`<button class="chip ${d.on[b]?'on':''}" style="--c:${COL[b]};--t:${COLT[b]||'#fff'}" data-on="${b}">${NAME[b]}</button>`).join('')}</div>
   <div class="mu" style="margin:0">Blöcke sind frei kombinierbar. Tz-Nummer und Zugnummer werden überall übernommen.</div></div>`
   +wrap('vo',head('vo')+inp('Für Zugnummer','vo.zug','n','',6)+inp('Tz-Nummer','vo.tz','n','',12)+inp('Gleis','vo.g','n','',3)+typ('vo'))
