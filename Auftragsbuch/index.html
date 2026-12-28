@@ -442,7 +442,7 @@ function render(){
   const z=d.zu;
   $('#form').innerHTML=`<div class="card"><div class="ch"><h2>${IC.train}Auftrag erfassen</h2><span class="bdg">Schnellerfassung</span></div>${vehBlock()}${inp('Zugnummer','zug','n','z. B. 598',6)}<div class="g2"><label class="f" style="grid-column:1/-1"><span>Datum / Uhrzeit</span><input type="datetime-local" data-k="dt" data-t="d" value="${esc(d.dt)}"></label></div>
   <div class="chips">${Object.keys(NAME).map(b=>`<button class="chip ${d.on[b]?'on':''}" style="--c:${COL[b]};--t:${COLT[b]||'#fff'}" data-on="${b}">${NAME[b]}</button>`).join('')}</div>
-  <div class="mu" style="margin:0">Blöcke frei kombinierbar, Tz und Zugnummer werden überall übernommen.</div></div>`
+  <div class="mu" style="margin:0">Blöcke sind frei kombinierbar. Tz-Nummer und Zugnummer werden überall übernommen.</div></div>`
   +wrap('vo',head('vo')+inp('Für Zugnummer','vo.zug','n','',6)+inp('Tz-Nummer','vo.tz','n','',12)+inp('Gleis','vo.g','n','',3)+typ('vo'))
   +wrap('ab',head('ab')+inp('Aus Zugnummer','ab.zug','n','',6)+inp('Tz-Nummer','ab.tz','n','',12)+inp('nach Gleis','ab.gn','n','',3)+typ('ab')+zeit('Weckzeit','ab.weck'))
   +wrap('um',head('um')+inp('Für Zugnummer','um.zug','n','',6)+inp('Tz-Nummer','um.tz','n','',12)+inp('von Gleis','um.gv','n','',3)+typ('um','typv')+inp('nach Gleis','um.gn','n','',3)+typ('um')+zeit('Weckzeit','um.weck'))
