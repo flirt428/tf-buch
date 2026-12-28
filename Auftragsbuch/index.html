@@ -443,7 +443,7 @@ function render(){
   <div class="mu" style="margin:0">Blöcke frei kombinierbar, die Tz wird überall übernommen.</div></div>`
   +wrap('vo',head('vo')+inp('Für Zugnummer','vo.zug','n','',6)+inp('Tz-Nummer','vo.tz','n','',12)+inp('Gleis','vo.g','n','',3)+typ('vo'))
   +wrap('ab',head('ab')+inp('Aus Zugnummer','ab.zug','n','',6)+inp('Tz-Nummer','ab.tz','n','',12)+inp('nach Gleis','ab.gn','n','',3)+typ('ab')+zeit('Weckzeit','ab.weck'))
-  +wrap('um',head('um')+inp('Für Zugnummer','um.zug','n','',6)+inp('Tz-Nummer','um.tz','n','',12)+`<div class="g2">${inp('von Gleis','um.gv','n','',3)}${inp('nach Gleis','um.gn','n','',3)}</div>`+typ('um')+zeit('Weckzeit','um.weck'))
+  +wrap('um',head('um')+inp('Für Zugnummer','um.zug','n','',6)+inp('Tz-Nummer','um.tz','n','',12)+inp('von Gleis','um.gv','n','',3)+typ('um')+inp('nach Gleis','um.gn','n','',3)+zeit('Weckzeit','um.weck'))
   +wrap('zu',head('zu')+fahrtHtml('zu','Zugnummer Zugfahrt')
     +(z.rueck?`<div class="rueck"><h3 style="margin:0 0 8px;color:var(--c)">⇄ Rückfahrt</h3>${fahrtHtml('zu.rueck','Zugnummer Rückfahrt')}<div class="row"><button class="mini" data-act="unrueck">Rückfahrt entfernen</button></div></div>`
       :`<button class="btn a" data-act="rueck">⇄ Rückfahrt hinzufügen</button>`))
