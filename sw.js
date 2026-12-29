@@ -1,6 +1,6 @@
 // Service Worker – Tf-Fahrzeugbuch
 // Bei Änderungen an der App: VERSION hochzählen, dann holen sich die Geräte die neue Version.
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'tf-fahrzeugbuch-' + VERSION;
 
 const LOCAL_ASSETS = [
@@ -24,10 +24,11 @@ const CDN_ASSETS = [
 // Nur im eigenen Cache suchen (andere Apps auf derselben Domain haben eigene Caches)
 const own = async (req) => (await caches.open(CACHE)).match(req);
 
+// no-cache/reload: GitHub Pages lässt den Browser sonst bis zu 10 Minuten alte Dateien zeigen
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(LOCAL_ASSETS);
+    await cache.addAll(LOCAL_ASSETS.map((u) => new Request(u, { cache: 'reload' })));
     await Promise.all(CDN_ASSETS.map(async (url) => {
       try {
         const res = await fetch(new Request(url, { mode: 'no-cors' }));
@@ -59,7 +60,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: 'no-cache' });
         const cache = await caches.open(CACHE);
         cache.put('./index.html', fresh.clone()).catch(() => {});
         return fresh;

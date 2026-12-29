@@ -1,5 +1,5 @@
 // Service Worker – Streckenkunde (bei Änderungen VERSION hochzählen)
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'streckenkunde-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
@@ -9,10 +9,11 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;6
 // Nur im eigenen Cache suchen (andere Apps auf derselben Domain haben eigene Caches)
 const own = async (req) => (await caches.open(CACHE)).match(req);
 
+// no-cache/reload: GitHub Pages lässt den Browser sonst bis zu 10 Minuten alte Dateien zeigen
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(ASSETS);
+    await cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })));
     try { await cache.put(FONTS, await fetch(new Request(FONTS, { mode: 'no-cors' }))); } catch (e) {}
     await self.skipWaiting();
   })());
@@ -32,7 +33,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: 'no-cache' });
         const cache = await caches.open(CACHE);
         cache.put('./index.html', fresh.clone()).catch(() => {});
         return fresh;

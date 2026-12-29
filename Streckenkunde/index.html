@@ -307,6 +307,11 @@ async function install(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(!app())ban(true);upd()});
 addEventListener('appinstalled',()=>{inst=null;ban(false);upd();toast('Streckenkunde ist als App installiert.')});
 $('pb-i').onclick=install;$('pwa-i').onclick=install;$('pb-x').onclick=()=>ban(false);upd();
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ // Neue Version: beim Zurückkehren in die App suchen und laden, sobald nichts Ungespeichertes offen ist
+ const sw=navigator.serviceWorker;let neu=false;const had=!!sw.controller,go2=()=>{if(neu&&!sel.size&&!busy&&!$('dlg').open&&!$('bkt').value)location.reload()};
+ sw.addEventListener('controllerchange',()=>{if(had){neu=true;go2()}});
+ sw.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){go2();g.update().catch(()=>{})}})).catch(()=>{});
+}
 }
 </script></body></html>
