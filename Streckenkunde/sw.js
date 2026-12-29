@@ -1,5 +1,5 @@
 // Service Worker – Streckenkunde (bei Änderungen VERSION hochzählen)
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'streckenkunde-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
@@ -30,6 +30,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || !/^https?:$/.test(new URL(req.url).protocol)) return;
+  if (new URL(req.url).hostname === 'generativelanguage.googleapis.com') return; // KI-Anfragen nie zwischenspeichern
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
