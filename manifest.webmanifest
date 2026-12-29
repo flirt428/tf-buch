@@ -5,7 +5,7 @@
   "lang": "de",
   "id": "./",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#0f172a",

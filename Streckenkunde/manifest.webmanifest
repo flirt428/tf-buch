@@ -3,7 +3,7 @@
  "short_name": "Streckenkunde",
  "description": "Streckenkunde für Triebfahrzeugführer: Fahrten antippen, am Monatsende abschreiben",
  "lang": "de",
- "id": "./",
+ "id": "/tf-buch/Streckenkunde/",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
