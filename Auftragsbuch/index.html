@@ -34,6 +34,7 @@ h1{margin:0;font-size:16px;font-weight:700;line-height:1.2;letter-spacing:-.01em
 .rt{display:flex;gap:8px;flex:none}
 .ib{display:flex;align-items:center;gap:6px;padding:10px;border-radius:12px;background:var(--sec);color:var(--tx);border:1px solid var(--ibd);font:600 13px var(--fn);text-decoration:none}
 a.ib{background:var(--ac);border-color:var(--ac);color:#fff}
+.lk{margin-top:10px}.lk a{flex:1;justify-content:center}
 .sun{display:none;color:#fbbf24}html.dark .sun{display:block}html.dark .moon{display:none}
 main{padding:16px 16px 112px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -132,9 +133,9 @@ html:not(.dark) .chips .chip.on::before{content:"✓ "}
 <body>
 <header class="hdr"><div class="in">
   <div class="lg"><div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg></div><div><h1>Tf-Aufträge</h1><p><i class="dot"></i>Lokal gespeichert</p></div></div>
-  <div class="rt"><a class="ib" href="../" title="Zum Tf-Fahrzeugbuch">Tf-Buch</a>
-    <button id="theme" class="ib" type="button" aria-label="Nachtschicht- und Tagmodus umschalten"><span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button></div>
-</div></header>
+  <div class="rt"><button id="theme" class="ib" type="button" aria-label="Nachtschicht- und Tagmodus umschalten"><span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button></div>
+</div>
+  <div class="in lk"><a class="ib" href="../" title="Zum Tf-Fahrzeugbuch">Tf-Buch</a><a class="ib" href="../Streckenkunde/">Streckenkunde</a></div></header>
 <div id="pwa-banner" class="hidden"><div class="pb">
   <div class="t"><div class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div>
     <div style="min-width:0"><p><b>Als Smartphone-App installieren</b></p><p><small>Vollbild ohne Browserleiste &amp; sofort im Tunnel bereit</small></p></div></div>

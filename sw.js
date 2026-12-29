@@ -1,6 +1,6 @@
 // Service Worker – Tf-Fahrzeugbuch
 // Bei Änderungen an der App: VERSION hochzählen, dann holen sich die Geräte die neue Version.
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = 'tf-fahrzeugbuch-' + VERSION;
 
 const LOCAL_ASSETS = [
@@ -51,6 +51,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (!/^https?:$/.test(url.protocol)) return;
+
+  // Auftragsbuch und Streckenkunde haben eigene Service Worker: nicht in den Cache dieser App mischen
+  if (/\/(Auftragsbuch|Streckenkunde)\//.test(url.pathname)) return;
 
   // Seitenaufrufe: erst Netz (damit Updates ankommen), sonst Cache
   if (req.mode === 'navigate') {
