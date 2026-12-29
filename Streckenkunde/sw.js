@@ -1,5 +1,5 @@
 // Service Worker – Streckenkunde (bei Änderungen VERSION hochzählen)
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'streckenkunde-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
