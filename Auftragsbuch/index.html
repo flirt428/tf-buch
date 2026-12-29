@@ -34,7 +34,6 @@ h1{margin:0;font-size:16px;font-weight:700;line-height:1.2;letter-spacing:-.01em
 .rt{display:flex;gap:8px;flex:none}
 .ib{display:flex;align-items:center;gap:6px;padding:10px;border-radius:12px;background:var(--sec);color:var(--tx);border:1px solid var(--ibd);font:600 13px var(--fn);text-decoration:none}
 a.ib{background:var(--ac);border-color:var(--ac);color:#fff}
-.lk{margin-top:10px}.lk a{flex:1;justify-content:center}
 .sun{display:none;color:#fbbf24}html.dark .sun{display:block}html.dark .moon{display:none}
 main{padding:16px 16px 112px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -129,13 +128,27 @@ html:not(.dark) .chip{background:var(--ac);border-color:var(--ac);color:#fff}
 html:not(.dark) .chip.on{background:#8f000f;border-color:#8f000f;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ac)}
 html:not(.dark) .chips .chip.on::before{content:"✓ "}
 </style>
+<style>
+/* Gemeinsamer Kopf von Tf-Buch, Tf-Aufträge und Streckenkunde: in allen drei Dateien gleich halten */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+header .kz{height:42px;box-sizing:border-box}
+header .kz h1{margin:0;font-size:16px;line-height:20px;font-weight:700;letter-spacing:-.01em}
+header .kz p{margin:0;font-size:12px;line-height:16px}
+header .kz .kt{box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:0;min-height:0;padding:0;border-radius:12px;border:1px solid #e2e8f0;background:#f1f5f9;color:#334155}
+html.dark header .kz .kt{border-color:#334155;background:#1e293b;color:#e2e8f0}
+header .kz .kt svg{display:block;width:20px;height:20px}html:not(.dark) header .kz .kt [data-lucide=sun],html.dark header .kz .kt [data-lucide=moon]{display:none}
+header .kn{display:flex;gap:8px;margin-top:10px}
+header .kn a{box-sizing:border-box;flex:1 1 0;min-width:0;height:42px;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px;border-radius:12px;border:1.5px solid #EC0016;background:#EC0016;color:#fff;font-size:13px;line-height:1;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 10px 15px -3px rgba(220,38,38,.2);transition:transform .1s,background .15s}
+html.dark header .kn a{background:transparent;box-shadow:none}
+header .kn a:active{transform:scale(.97);background:#C20012}html.dark header .kn a:active{background:rgba(236,0,22,.18)}
+</style>
 </head>
 <body>
-<header class="hdr"><div class="in">
+<header class="hdr"><div class="in kz">
   <div class="lg"><div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg></div><div><h1>Tf-Aufträge</h1><p><i class="dot"></i>Lokal gespeichert</p></div></div>
-  <div class="rt"><button id="theme" class="ib" type="button" aria-label="Nachtschicht- und Tagmodus umschalten"><span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button></div>
+  <div class="rt"><button id="theme" class="kt" type="button" aria-label="Nachtschicht- und Tagmodus umschalten"><span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button></div>
 </div>
-  <div class="in lk"><a class="ib" href="../" title="Zum Tf-Fahrzeugbuch">Tf-Buch</a><a class="ib" href="../Streckenkunde/">Streckenkunde</a></div></header>
+  <div role="navigation" aria-label="Weitere Apps" class="in kn"><a href="../">Tf-Buch</a><a href="../Streckenkunde/">Streckenkunde</a></div></header>
 <div id="pwa-banner" class="hidden"><div class="pb">
   <div class="t"><div class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div>
     <div style="min-width:0"><p><b>Als Smartphone-App installieren</b></p><p><small>Vollbild ohne Browserleiste &amp; sofort im Tunnel bereit</small></p></div></div>
