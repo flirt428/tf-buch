@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de" class="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meine Streckenkunde</title>
+<meta name="description" content="Streckenkunde für Triebfahrzeugführer: Fahrten antippen und am Monatsende abschreiben">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Streckenkunde">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--fn:"DB Neo Sans","DB Sans","Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mut:#5b6b82;--line:#e2e8f0;--ibd:#cbd5e1;--in:#f8fafc;--sec:#e2e8f0;--ac:#EC0016;--nav:#d40014;--red:#C20012;--pick:rgba(236,0,22,.08);--hb:rgba(255,255,255,.95);color-scheme:light}
+html.dark{--bg:#020617;--card:#0f172a;--ink:#f1f5f9;--mut:#94a3b8;--line:#1e293b;--ibd:#334155;--in:#020617;--sec:#1e293b;--nav:#ff4d5e;--red:#ff7a87;--pick:rgba(236,0,22,.2);--hb:rgba(15,23,42,.96);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--fn);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{cursor:pointer;min-height:46px;border:1.5px solid var(--ac);background:var(--ac);color:#fff;border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;transition:transform .1s}
+button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:default}
+html.dark button{background:transparent}html.dark button:active{background:rgba(236,0,22,.18)}
+input,select{min-height:48px;width:100%;border:1px solid var(--ibd);border-radius:12px;background:var(--in);padding:10px 14px;font-weight:500}
+textarea{font:500 14px var(--fn);width:100%;border:1px solid var(--ibd);border-radius:12px;background:var(--in);color:inherit;padding:10px 14px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px rgba(236,0,22,.25)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{width:100%;max-width:672px;margin-inline:auto;padding-inline:16px}
+header{background:var(--hb);border-bottom:1px solid var(--line);padding-block:12px}
+header .wrap{display:flex;align-items:center;gap:8px}
+.tile{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ac);color:#fff;display:grid;place-items:center;box-shadow:0 10px 15px -3px rgba(220,38,38,.2);margin-right:2px}
+.lg{flex:1}h1{margin:0;font-size:16px;font-weight:700;line-height:1.2}
+header p{margin:2px 0 0;font-size:13px;line-height:1.25;color:var(--mut)}
+header p::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:6px}header p.off::before{background:#f59e0b}
+.ib{flex:none;display:grid;place-items:center;min-height:44px;min-width:42px;padding:8px 10px;border-radius:12px;font-weight:600;font-size:13px;text-decoration:none;background:var(--ac);border:1.5px solid var(--ac);color:#fff}
+html.dark a.ib{background:transparent}#theme,html.dark #theme{background:var(--sec);border-color:var(--ibd);color:var(--ink)}
+.sun{display:none;color:#fbbf24}html.dark .sun{display:block}html.dark .moon{display:none}
+main{flex:1;overflow-y:auto;overscroll-behavior-y:contain}section{padding-block:16px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card:has(>:only-child:empty),.card:has(>[hidden]:only-child){display:none}
+h2{font-size:16px;font-weight:700;line-height:1.25;margin:0 0 12px}
+.ch{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}.ch svg{color:var(--nav)}
+nav{background:var(--hb);border-top:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px}
+nav button,html.dark nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:500}
+nav button[aria-current=page],html.dark nav button[aria-current=page]{color:var(--nav);background:rgba(236,0,22,.1);font-weight:600}
+#act{background:var(--hb);border-top:1px solid var(--line);padding-block:10px}
+#act .wrap{display:flex;gap:8px}#act .main{flex:1;font-size:16px}
+.main,html.dark .main{background:var(--ac);color:#fff;font-weight:700;box-shadow:0 10px 15px -3px rgba(220,38,38,.25)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 90px;padding-inline:8px}.row>.main{flex-grow:1.4}
+.seg button[aria-pressed=true]{background:#8f000f;border-color:#8f000f;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ac)}
+html.dark .seg button[aria-pressed=true]{background:rgba(236,0,22,.35);border-color:var(--ac);box-shadow:none}
+.tours{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0}.tours button,html.dark .tours button{flex:none;border:1px dashed var(--ac);background:none;color:var(--ink)}
+#q{margin-top:12px}
+ul{list-style:none;margin:8px 0 0;padding:0}
+.grp{font-size:13px;font-weight:600;color:var(--mut);padding:18px 0 6px;border-bottom:1px solid var(--line)}
+.sec,html.dark .sec{display:flex;width:100%;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;padding:11px 6px;min-height:60px;font-weight:500;transform:none}
+.sec b{flex:1;font-weight:600;overflow-wrap:anywhere}.nr{color:var(--mut);font-weight:500;margin-right:4px}
+.sec span.d{color:var(--mut);white-space:nowrap;font-size:13px;text-align:right}
+.box{flex:none;width:26px;height:26px;border:2px solid var(--ibd);border-radius:8px;display:grid;place-items:center}
+[aria-pressed=true] .box{background:var(--ac);border-color:var(--ac);color:#fff}[aria-pressed=true] .box::after{content:"";width:7px;height:13px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.sec[aria-pressed=true],html.dark .sec[aria-pressed=true]{background:var(--pick)}
+.hj{display:flex;align-items:center;gap:8px;margin-bottom:8px}.hj h2{flex:1;margin:0;text-align:center}.hj button{flex:none;width:46px;font-size:22px;padding:0}
+.k{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.k>b{grid-column:1/-1;padding:10px 2px 0;font-weight:600;overflow-wrap:anywhere}
+.k button,html.dark .k button{border:0;border-radius:10px;padding:0;background:none;color:inherit;font-size:20px;font-weight:700}
+.k .no,html.dark .k .no{color:var(--mut);font-weight:400;font-size:16px}
+.k .on,html.dark .k .on{background:var(--pick)}
+.kh{position:sticky;top:0;background:var(--card);z-index:1;padding-block:4px}.kh button,html.dark .kh button{font-size:14px}.kh .on,html.dark .kh .on{background:var(--ac);color:#fff}
+@media(min-width:680px){.k{grid-template-columns:minmax(0,1fr) repeat(6,50px)}.k>b{grid-column:auto;padding:11px 2px}}
+.empty{padding:16px 0 4px}.empty p{margin:0 0 14px}
+.note{color:var(--mut);font-size:14px;line-height:1.55}
+.err{color:var(--red);font-weight:600}
+.photo{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:#fff;border-radius:12px;padding:14px 20px;font-weight:700;cursor:pointer;box-shadow:0 10px 15px -3px rgba(220,38,38,.25)}
+html.dark .photo{background:transparent;border:1.5px solid var(--ac);box-shadow:none}
+.photo:focus-within{outline:2px solid var(--ink);outline-offset:2px}.photo input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.rv{display:grid;grid-template-columns:76px minmax(0,1fr) 46px;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.rv input{padding-inline:10px}.rv button{padding:0;font-size:22px}.rv small{grid-column:1/-1;color:var(--mut);font-size:13px}.rv small.err{color:var(--red)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:18px;max-height:85vh;overflow:auto}dialog::backdrop{background:#000a}
+dialog label{display:block;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--mut)}dialog label input,dialog label select{margin-top:6px;font-size:16px;color:var(--ink)}
+dialog li{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+#toast{position:fixed;left:16px;right:16px;top:80px;margin:auto;max-width:520px;background:#047857;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;min-height:52px;display:flex;align-items:center;gap:12px;z-index:5;font-weight:600;font-size:15px;box-shadow:0 10px 25px rgba(0,0,0,.3)}#toast span{flex:1}#toast button,html.dark #toast button{background:none;border-color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="wrap"><div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></div><div class="lg"><h1>Meine Streckenkunde</h1><p id="sub">Wird geladen …</p></div><a class="ib" href="../">Tf-Buch</a><button id="theme" class="ib" aria-label="Tag- und Nachtmodus umschalten"><span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button></div></header>
+<main><div class="wrap">
+<section id="v-fahrt"><div class="card">
+ <h2 class="ch"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8M12 8v8"/></svg>Fahrt eintragen</h2>
+ <div class="row seg"><button data-day="0">Heute</button><button data-day="1">Gestern</button><button data-day="x">Datum</button></div>
+ <input id="day" type="date" aria-label="Datum der Fahrt" style="margin-top:8px" hidden>
+ <div class="tours" id="tours"></div>
+ <input id="q" type="search" placeholder="Strecke oder Baureihe suchen" aria-label="Strecke oder Baureihe suchen">
+ <div id="list"></div>
+</div></section>
+<section id="v-karte" hidden><div class="card">
+ <div class="hj"><button data-hj="-1" aria-label="Voriges Halbjahr">‹</button><h2 id="hjt"></h2><button data-hj="1" aria-label="Nächstes Halbjahr">›</button></div>
+ <div id="karte"></div>
+ <p class="note">Die Zahl ist der letzte Tag im Monat, an dem du die Strecke oder Baureihe gefahren bist. Tippe auf ein Feld, um alle Fahrten des Monats zu sehen, zu löschen oder nachzutragen.</p>
+ <button id="copy">Übersicht als Text kopieren</button>
+</div></section>
+<section id="v-strecken" hidden>
+ <div id="review" class="card" hidden></div>
+ <div id="mine" class="card"></div>
+ <div class="card"><h2>Daten sichern und übertragen</h2>
+ <p class="note" id="bkn">Kopiere hier dein Backup und füge es in der anderen Version der App wieder ein. Vorhandene Einträge bleiben erhalten, Fahrten werden ergänzt. Deine Daten liegen nur auf diesem Gerät, sichere sie also ab und zu.</p>
+ <button id="bkc" style="width:100%">Backup kopieren</button>
+ <label class="note" for="bkt" style="display:block;margin:14px 0 6px">Backup einfügen</label><textarea id="bkt" rows="3" spellcheck="false" autocapitalize="off"></textarea>
+ <button id="bki" style="width:100%;margin-top:8px">Backup übernehmen</button><p id="bke" class="err" role="status"></p></div>
+ <div class="card"><h2>Halbjahr der Karte</h2>
+ <label class="note" for="start">Die Karte beginnt im</label>
+ <select id="start"><option value="1">Januar und Juli</option><option value="2">Februar und August</option><option value="3">März und September</option><option value="4">April und Oktober</option><option value="5">Mai und November</option><option value="6">Juni und Dezember</option></select></div>
+</section>
+</div></main>
+<div id="act" hidden><div class="wrap"><button id="clr">Leeren</button><button id="tour">Als Tour</button><button id="save" class="main"></button></div></div>
+<nav aria-label="Ansichten"><div class="wrap"><button data-v="fahrt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8M12 8v8"/></svg>Fahrt eintragen</button><button data-v="karte"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>Abschreiben</button><button data-v="strecken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>Strecken</button></div></nav>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const MO=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const MOL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const p2=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const de=s=>`${+s.slice(8)}.${+s.slice(5,7)}.${s.slice(0,4)}`;
+const key=s=>`${s.nr||''}${s.name}`.toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+let col=null,ready=false,secs=[],tours=[],start=1,sel=new Set(),day='0',off=0,view='fahrt',rev=null,mon=null,busy=false,problem='',ctl=null,tt;
+const mlabel=m=>`${MOL[+m.slice(5)-1]} ${m.slice(0,4)}`;
+function period(){const d=new Date(),i=d.getFullYear()*12+d.getMonth(),b=i-(((d.getMonth()-start+1)%6+6)%6)+off*6;return [0,1,2,3,4,5].map(n=>`${Math.floor((b+n)/12)}-${p2((b+n)%12+1)}`)}
+const last=(s,m)=>s.dates.filter(d=>!m||d.startsWith(m)).sort().pop();
+const BR='Baureihen',okD=d=>/^20\d\d-\d\d-\d\d$/.test(d)?d:'';
+const nm=s=>(s.nr?`<span class="nr">${esc(s.nr)}</span>`:'')+esc(s.name)+(s.cod?` <span class="nr">${esc(s.cod)}</span>`:'');
+// Kundig bis = letzte Fahrt plus ein Jahr; das gedruckte Datum gilt, solange es später liegt. Gilt für Strecken und Baureihen.
+const yr=(d,n)=>{const x=`${+d.slice(0,4)+n}${d.slice(4)}`;return x.endsWith('02-29')&&new Date(+x.slice(0,4),1,29).getMonth()!==1?x.slice(0,8)+'28':x};
+const kdg=s=>{const l=last(s),a=l?yr(l,1):'';return a>s.kdg?a:s.kdg};
+const letzte=s=>{const l=last(s)||'',k=s.kdg?yr(s.kdg,-1):'';return l>k?l:k};
+const kd=s=>{const k=kdg(s),h=ago(0);return k?`<br><span class="${k<ago(-90)?'err':''}">${k<h?'abgelaufen am':'kundig bis'} ${de(k)}</span>`:''};
+const theDay=()=>day==='x'?$('day').value:ago(+day);
+function grouped(a,f){let g='';return a.map(s=>{const h=s.grp&&s.grp!==g?`<div class="grp">${esc(s.grp)}</div>`:'';g=s.grp||'';return h+f(s)}).join('')}
+const emptyBox=()=>`<div class="empty"><h2>Noch keine Strecken</h2><p>Füge ein Backup ein oder lege Strecken und Baureihen von Hand an.</p><button class="main" data-v="strecken">Strecken anlegen</button></div>`;
+function render(){
+ all('[id^=v-]').forEach(e=>e.hidden=e.id!=='v-'+view);
+ all('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('sub').textContent=problem||(!ready?'Wird geladen …':secs.length?`${secs.filter(s=>s.grp!==BR).length} Strecken, ${secs.filter(s=>s.grp===BR).length} Baureihen`:'Fahrten antippen, am Monatsende abschreiben');
+ $('sub').className=problem||!ready?'off':'';
+ all('[data-day]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===day));
+ $('day').hidden=day!=='x';$('day').max=ago(0);
+ $('tours').hidden=!tours.length;
+ $('tours').innerHTML=tours.map(t=>`<button data-tour="${esc(t.id)}">${esc(t.name)}</button>`).join('');
+ const q=$('q').value.trim().toLowerCase(),hit=secs.filter(s=>`${s.nr} ${s.name} ${s.grp}`.toLowerCase().includes(q));
+ $('q').hidden=!secs.length;
+ $('list').innerHTML=!ready?'':!secs.length?emptyBox():!hit.length?'<p>Nichts gefunden.</p>':grouped(hit,s=>{const l=letzte(s);return `<button class="sec" data-sec="${esc(s.id)}" aria-pressed="${sel.has(s.id)}"><span class="box"></span><b>${nm(s)}</b><span class="d">${l?'zuletzt '+de(l):'keine Fahrt'}${kd(s)}</span></button>`});
+ $('act').hidden=view!=='fahrt'||!sel.size;
+ const d=theDay();$('save').textContent=busy?'Speichert …':d?`${sel.size} für ${de(d).slice(0,-4)} eintragen`:'Datum wählen';$('save').disabled=busy||!d||d>ago(0);
+ const ms=period();if(!ms.includes(mon))mon=ms.includes(ago(0).slice(0,7))?ago(0).slice(0,7):ms[5];
+ $('hjt').textContent=`${MO[+ms[0].slice(5)-1]} ${ms[0].slice(0,4)} bis ${MO[+ms[5].slice(5)-1]} ${ms[5].slice(0,4)}`;
+ $('karte').innerHTML=!ready?'':!secs.length?emptyBox():`<div class="k kh"><b></b>${ms.map(m=>`<button data-mon="${m}" class="${m===mon?'on':''}" aria-label="${mlabel(m)} hervorheben">${MO[+m.slice(5)-1]}</button>`).join('')}</div>`+grouped(secs,s=>`<div class="k"><b>${nm(s)}</b>${ms.map(m=>{const l=last(s,m);return `<button data-cell="${esc(s.id)}|${m}" class="${m===mon?'on ':''}${l?'':'no'}" aria-label="${esc(s.name)}, ${mlabel(m)}: ${l?+l.slice(8)+'.':'keine Fahrt'}">${l?+l.slice(8):'–'}</button>`}).join('')}</div>`);
+ $('copy').hidden=!secs.length;
+ $('mine').hidden=!!rev;$('mine').innerHTML=!ready?'':[['Strecken','Neue Strecke'],[BR,'Neue Baureihe']].map(([g,n],i)=>`<h2 class="ch" ${i?'style="margin-top:28px"':''}>${i?'Meine Baureihen':'Meine Strecken'}</h2><button data-edit="" data-g="${g}" style="width:100%">+ ${n}</button>`+secs.filter(s=>(s.grp===BR)===!!i).map(s=>`<button class="sec" data-edit="${esc(s.id)}"><b>${nm(s)}</b><span class="d">Ändern</span></button>`).join('')).join('')+(tours.length?`<h2 style="margin-top:24px">Meine Touren</h2>`+tours.map(t=>`<button class="sec" data-et="${esc(t.id)}"><b>${esc(t.name)}</b><span class="d">Ändern</span></button>`).join(''):'');
+ $('start').value=start;
+}
+function review(){
+ $('review').hidden=!rev;if(!rev)return $('review').innerHTML='';
+ const have=new Set(secs.map(key));
+ $('review').innerHTML=`<h2>${rev.length} Einträge erkannt</h2><p>Vergleiche sie mit deiner Karte. Nummern und Namen kannst du hier berichtigen.</p>`+rev.map((s,i)=>`<div class="rv"><input id="rn${i}" data-r="${i}" data-f="nr" value="${esc(s.nr)}" placeholder="Nr." aria-label="Nummer"><input id="rm${i}" data-r="${i}" data-f="name" value="${esc(s.name)}" aria-label="Strecke"><button data-rx="${i}" aria-label="Entfernen">×</button>${s.kdg||s.letzte?`<small>${s.kdg?'Kundig bis '+de(s.kdg):'Letzte Fahrt '+de(s.letzte)}</small>`:''}${have.has(key(s))?'<small>Schon vorhanden, nur Kundig-bis und letzte Fahrt werden übernommen</small>':s.unsicher?'<small class="err">Schlecht lesbar, bitte prüfen</small>':''}</div>`).join('')+`<div class="row" style="margin-top:14px"><button data-rv="no">Verwerfen</button><button data-rv="add">Zeile hinzufügen</button><button class="main" data-rv="ok">Übernehmen</button></div>`;
+}
+function toast(t,undo){clearTimeout(tt);$('toast').hidden=false;$('toast').firstChild.textContent=t;const b=$('toast').lastChild;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;undo()};tt=setTimeout(()=>$('toast').hidden=true,undo?9000:5000)}
+async function write(jobs){ // höchstens 4 Schreibvorgänge gleichzeitig
+ if(!col||!ready){toast('Speichern geht gerade nicht. Bitte später noch einmal versuchen.');return false}
+ const q=[...jobs];let bad=0;
+ await Promise.all([1,2,3,4].map(async()=>{while(q.length)try{await q.shift()()}catch(e){bad++;console.error(e)}}));
+ if(bad)toast(`${bad} von ${jobs.length} Einträgen nicht gespeichert. Bitte noch einmal versuchen.`);
+ return !bad}
+const sec=id=>secs.find(s=>s.id===id);
+const setDates=(id,f)=>()=>{const s=sec(id);return s?col.doc(id).update({dates:[...new Set(f(s.dates))].sort()}):null};
+async function log(){
+ const d=theDay();if(busy||!d||d>ago(0))return;
+ const ids=[...sel].filter(sec),neu=ids.filter(i=>!sec(i).dates.includes(d));
+ busy=true;render();const ok=await write(neu.map(i=>setDates(i,a=>[...a,d])));busy=false;
+ if(ok){sel.clear();toast(`${ids.length} ${ids.length===1?'Eintrag':'Einträge'} für ${de(d)} gespeichert`,neu.length?async()=>{if(await write(neu.map(i=>setDates(i,a=>a.filter(x=>x!==d)))))toast('Rückgängig gemacht')}:null)}
+ render()}
+function dlg(h,on){const D=$('dlg');D.innerHTML=h;D.onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.x==='close'?D.close():on(b.dataset.x,b)};if(!D.open)D.showModal()}
+function cell(id,m){
+ const s=sec(id);if(!s)return $('dlg').close();const ds=s.dates.filter(d=>d.startsWith(m)).sort().reverse();
+ const end=`${m}-${p2(new Date(+m.slice(0,4),+m.slice(5),0).getDate())}`,max=end<ago(0)?end:ago(0);
+ dlg(`<h2>${esc(s.name)}</h2><p>${mlabel(m)}</p>${ds.length?`<ul>${ds.map(d=>`<li>${de(d)}<button class="danger" data-x="del" data-d="${d}">Löschen</button></li>`).join('')}</ul>`:'<p>Keine Fahrt eingetragen.</p>'}${m+'-01'<=max?`<label style="margin-top:16px">Fahrt nachtragen<input id="nd" type="date" min="${m}-01" max="${max}" value="${max}"></label>`:''}<div class="row"><button data-x="close">Schließen</button>${m+'-01'<=max?'<button class="main" data-x="add">Nachtragen</button>':''}</div>`,async(x,b)=>{
+  b.disabled=true;const d=x==='del'?b.dataset.d:$('nd').value;
+  if(x==='add'&&!(d>=m+'-01'&&d<=max)){b.disabled=false;return}
+  const ok=await write([setDates(id,a=>x==='del'?a.filter(y=>y!==d):[...a,d])]);if(ok)$('dlg').close();else b.disabled=false})}
+function edit(id,g='Strecken'){
+ const s=sec(id)||{nr:'',name:'',grp:g,cod:''},i=secs.indexOf(s),br=s.grp===BR;
+ dlg(`<h2>${br?(id?'Baureihe ändern':'Neue Baureihe'):id?'Strecke ändern':'Neue Strecke'}</h2>${br?'':`<label>Streckennummer (freiwillig)<input id="en" value="${esc(s.nr)}" placeholder="z. B. 8.100"></label>`}<label>${br?'Baureihe':'Strecke'}<input id="em" value="${esc(s.name)}" placeholder="${br?'z. B. 412':'z. B. Mainz Hbf - Bingen'}"></label>${br?'':`<label>Von · Bis (freiwillig)<input id="ec" value="${esc(s.cod)}" placeholder="z. B. FMZ · KKO"></label>`}<label>Kundig bis laut Karte (freiwillig, neue Fahrten verlängern automatisch)<input id="ek" type="date" value="${s.kdg||''}"></label>${id?`<div class="row" style="margin-bottom:8px"><button data-x="up" ${i<1||(secs[i-1].grp===BR)!==br?'disabled':''}>Nach oben</button><button data-x="down" ${i===secs.length-1||(secs[i+1].grp===BR)!==br?'disabled':''}>Nach unten</button></div>`:''}<div class="row"><button data-x="close">Abbrechen</button>${id?'<button class="danger" data-x="del">Löschen</button>':''}<button class="main" data-x="ok">Speichern</button></div><p id="ee" class="err"></p>`,async(x,b)=>{
+  if(x==='del'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen';$('ee').textContent=`${s.dates.length} eingetragene Fahrten gehen mit verloren.`;return}
+  const v={nr:$('en')?.value.trim()||'',name:$('em').value.trim(),grp:br?BR:'Strecken',cod:$('ec')?.value.trim()||'',kdg:$('ek').value};
+  if(x==='ok'&&!v.name){$('ee').textContent=br?'Bitte die Baureihe eintragen.':'Bitte die Strecke eintragen.';return}
+  if(x==='ok'&&secs.some(o=>o!==s&&(o.grp===BR)===br&&key(o)===key(v))){$('ee').textContent='Gibt es schon.';return}
+  b.disabled=true;let jobs;
+  if(x==='del')jobs=[()=>col.doc(id).delete()];
+  else if(x==='up'||x==='down'){const a=[...secs];a.splice(i,1);a.splice(i+(x==='up'?-1:1),0,s);jobs=a.flatMap((t,n)=>t.pos===n?[]:[()=>col.doc(t.id).update({pos:n})])}
+  else jobs=[()=>id?col.doc(id).update(v):col.doc().set({k:'s',...v,pos:nextPos(),dates:[]})];
+  const ok=await write(jobs);if(ok){if(x==='del')sel.delete(id);if(x==='up'||x==='down')edit(id);else $('dlg').close()}else b.disabled=false})}
+const nextPos=()=>Math.max(-1,...secs.map(s=>s.pos))+1;
+function tourDlg(t){
+ dlg(`<h2>${t?'Tour ändern':'Als Tour merken'}</h2><p>${t?t.ids.filter(sec).length:sel.size} Einträge, die du künftig mit einem Tipp auswählst.</p><label>Name<input id="tn" value="${esc(t?.name)}" placeholder="z. B. Hamburg – Berlin"></label><div class="row"><button data-x="close">Abbrechen</button>${t?'<button class="danger" data-x="del">Löschen</button>':''}<button class="main" data-x="ok">Speichern</button></div>`,async(x,b)=>{
+  const name=$('tn').value.trim();if(x==='ok'&&!name)return $('tn').focus();b.disabled=true;
+  if(await write([()=>x==='del'?col.doc(t.id).delete():t?col.doc(t.id).update({name}):col.doc().set({k:'t',name,ids:[...sel]})]))$('dlg').close();else b.disabled=false})}
+async function accept(b){
+ const have=new Map(secs.map(s=>[key(s),s])),jobs=[];let p=nextPos(),neu=0,alt=0;
+ for(const s of rev){const v={nr:s.nr.trim(),name:s.name.trim(),grp:s.grp||'Strecken',cod:s.cod||'',kdg:s.kdg||''},k=key(v),h=have.get(k),l=s.letzte?[s.letzte]:[];if(!v.name)continue;
+  if(h){if(h.id&&(v.kdg||l.length)){alt++;const u={dates:[...new Set([...h.dates,...l])].sort()};if(v.kdg)u.kdg=v.kdg;if(v.cod)u.cod=v.cod;jobs.push(()=>col.doc(h.id).update(u))}}
+  else{have.set(k,v);neu++;const n=p++;jobs.push(()=>col.doc().set({k:'s',...v,pos:n,dates:l}))}}
+ b.disabled=true;b.textContent='Speichert …';
+ if(await write(jobs)){rev=null;toast(`${neu} neu, ${alt} aktualisiert`);go('fahrt')}
+ review();render()}
+function backup(){return JSON.stringify({app:'Streckenkunde',version:1,start,eintraege:secs.map(({nr,name,grp,cod,kdg,dates})=>({nr,name,grp,cod,kdg,dates})),touren:tours.map(t=>({name:t.name,strecken:t.ids.map(sec).filter(Boolean).map(key)}))})}
+async function restore(){
+ const er=m=>$('bke').textContent=m;er('');let b;try{b=JSON.parse($('bkt').value.trim())}catch{return er('Das ist kein vollständiges Backup. Bitte noch einmal komplett kopieren.')}
+ if(b?.app!=='Streckenkunde'||!Array.isArray(b.eintraege))return er('Dieses Backup gehört nicht zur Streckenkunde.');
+ if(!ready)return er('Die Daten sind noch nicht geladen.');
+ const S=x=>typeof x==='string'?x.trim():'',have=new Map(secs.map(s=>[key(s),s])),ids=new Map(secs.map(s=>[key(s),s.id])),jobs=[];let p=nextPos(),neu=0,alt=0;
+ for(const e of b.eintraege){const v={nr:S(e?.nr),name:S(e?.name),grp:e?.grp===BR?BR:'Strecken',cod:S(e?.cod),kdg:okD(S(e?.kdg))},k=key(v),ds=(Array.isArray(e?.dates)?e.dates:[]).map(S).filter(okD);if(!v.name)continue;
+  const h=have.get(k);if(h){alt++;jobs.push(()=>col.doc(h.id).update({dates:[...new Set([...h.dates,...ds])].sort(),kdg:v.kdg>h.kdg?v.kdg:h.kdg}))}
+  else if(!ids.has(k)){neu++;const d=col.doc(),n=p++;ids.set(k,d.id);jobs.push(()=>d.set({k:'s',...v,pos:n,dates:[...new Set(ds)].sort()}))}}
+ for(const t of Array.isArray(b.touren)?b.touren:[]){const name=S(t?.name),l=(Array.isArray(t?.strecken)?t.strecken:[]).map(k=>ids.get(k)).filter(Boolean);if(name&&l.length&&!tours.some(o=>o.name===name))jobs.push(()=>col.doc().set({k:'t',name,ids:l}))}
+ if(b.start>=1&&b.start<=6&&b.start!==start)jobs.push(()=>col.doc('settings').set({k:'c',start:+b.start}));
+ $('bki').disabled=true;if(await write(jobs)){$('bkt').value='';toast(`${neu} neu, ${alt} ergänzt`)}$('bki').disabled=false}
+function go(v){view=['fahrt','karte','strecken'].includes(v)?v:'fahrt';if(location.hash.slice(1)!==view)location.hash=view;render();document.querySelector('main').scrollTop=0}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view)go(h)});
+document.body.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.closest('dialog,#toast'))return;const d=b.dataset;
+ if(d.v)go(d.v);
+ else if(d.day){day=d.day;if(day==='x'&&!$('day').value)$('day').value=ago(0);render()}
+ else if(d.sec){sel.has(d.sec)?sel.delete(d.sec):sel.add(d.sec);const t=document.querySelector('main').scrollTop;render();document.querySelector('main').scrollTop=t;all('[data-sec]').find(x=>x.dataset.sec===d.sec)?.focus({preventScroll:true})}
+ else if(d.tour){const ids=tours.find(t=>t.id===d.tour).ids.filter(sec),on=ids.every(i=>sel.has(i));ids.forEach(i=>on?sel.delete(i):sel.add(i));render()}
+ else if(d.hj){off+=+d.hj;render()}
+ else if(d.mon){mon=d.mon;render()}
+ else if(d.cell)cell(...d.cell.split('|'));
+ else if('edit' in d)edit(d.edit,d.g);
+ else if(d.et)tourDlg(tours.find(t=>t.id===d.et));
+ else if(d.rx){rev.splice(+d.rx,1);review()}
+ else if(d.rv==='no'){rev=null;review();render()}
+ else if(d.rv==='add'){rev.push({nr:'',name:'',grp:rev.at(-1)?.grp||''});review();$('rm'+(rev.length-1)).focus()}
+ else if(d.rv==='ok')accept(b);
+ else if(b.id==='clr'){sel.clear();render()}
+ else if(b.id==='tour')tourDlg();
+ else if(b.id==='save')log();
+  else if(b.id==='bki')restore();
+ else if(b.id==='bkc')navigator.clipboard.writeText(backup()).then(()=>toast('Backup kopiert'),()=>{$('bkt').value=backup();$('bkt').select();toast('Bitte den markierten Text selbst kopieren')});
+ else if(b.id==='copy'){const ms=period();const t=[['Strecke',...ms.map(m=>MO[+m.slice(5)-1])],...secs.map(s=>[`${s.nr} ${s.name}`.trim(),...ms.map(m=>last(s,m)?+last(s,m).slice(8):'–')])].map(r=>r.join('\t')).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren wurde vom Browser nicht erlaubt'))}
+});
+const TH='streckenkunde_theme',root=document.documentElement;try{if(localStorage.getItem(TH)==='light')root.classList.remove('dark')}catch{}
+$('theme').addEventListener('click',()=>{const d=root.classList.toggle('dark');try{localStorage.setItem(TH,d?'dark':'light')}catch{}});
+$('q').addEventListener('input',render);$('day').addEventListener('change',render);
+$('start').addEventListener('change',async e=>{const v=+e.target.value;if(await write([()=>col.doc('settings').set({k:'c',start:v})]))toast('Halbjahr geändert');else render()});
+$('review').addEventListener('input',e=>{const{r,f}=e.target.dataset;if(f)rev[+r][f]=e.target.value});
+// Speicher nur in diesem Browser, ein JSON-Objekt {id: Eintrag}
+const SK='streckenkunde_v1',load=()=>JSON.parse(localStorage.getItem(SK)||'{}');
+function localCol(){let cb;const fire=()=>cb?.({metadata:{fromCache:false},docs:Object.entries(load()).map(([id,d])=>({id,data:()=>d}))});
+ const mut=f=>{const m=load();f(m);localStorage.setItem(SK,JSON.stringify(m));fire()};
+ addEventListener('storage',e=>{if(e.key===SK)fire()});
+ return{doc:(id=Date.now().toString(36)+Math.random().toString(36).slice(2,10))=>({id,set:async d=>mut(m=>m[id]=d),update:async d=>mut(m=>{if(!m[id])throw Error('fehlt');Object.assign(m[id],d)}),delete:async()=>mut(m=>delete m[id])}),onSnapshot:f=>{cb=f;fire()}}}
+async function connect(){
+ col=localCol();const t=0;navigator.storage?.persist?.().catch(()=>{});
+ col.onSnapshot(sn=>{
+  if(!sn.metadata.fromCache){clearTimeout(t);problem='';ready=true}
+  const a=sn.docs.map(d=>({...d.data(),id:d.id}));
+  secs=a.filter(x=>x.k==='s').map(x=>({...x,nr:x.nr||'',grp:x.grp||'',cod:x.cod||'',kdg:okD(x.kdg),pos:+x.pos||0,dates:Array.isArray(x.dates)?x.dates:[]})).sort((x,y)=>(x.grp===BR)-(y.grp===BR)||x.pos-y.pos);
+  tours=a.filter(x=>x.k==='t').map(x=>({...x,ids:Array.isArray(x.ids)?x.ids:[]})).sort((x,y)=>x.name.localeCompare(y.name,'de'));
+  start=+a.find(x=>x.k==='c')?.start||1;
+  if(ready)for(const i of sel)if(!sec(i))sel.delete(i);
+  const m=document.querySelector('main'),y=m.scrollTop;render();m.scrollTop=y;
+ },e=>{clearTimeout(t);ready=false;problem='Verbindung zum Speicher verloren. Bitte Seite neu laden.';console.error(e);render()})}
+function boot(s){sel=new Set(s.sel||[]);rev=s.rev||null;day=s.day||'0';off=s.off||0;if(s.dv)$('day').value=s.dv;if(s.q)$('q').value=s.q;go(location.hash.slice(1)||'fahrt');review();connect().catch(e=>{console.error(e);problem='Der Browser erlaubt kein Speichern. Privates Fenster schließen und neu öffnen.';render()})}
+boot({});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
